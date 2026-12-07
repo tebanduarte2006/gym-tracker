@@ -102,7 +102,7 @@ function checkForUpdate(force) {
 // Hay versión nueva lista. Si no está entrenando, se aplica sola; si está en
 // mitad de una sesión, se le pregunta con el banner.
 function onNewVersionReady(worker) {
-  dbGetAll('sesiones')
+  void dbGetAll('sesiones')
     .then((sesiones) => sesiones.some((s) => s.finalizada !== true))
     .catch(() => true) // ante la duda, preguntar en vez de recargar
     .then((entrenando) => {

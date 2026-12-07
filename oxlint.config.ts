@@ -24,7 +24,6 @@ export default defineConfig({
     'prefer-const': 'off', // TEMPORAL
     'quality/no-array-filter-map': 'off', // TEMPORAL
     'quality/no-reduce-accumulator-copy': 'off', // TEMPORAL
-    'typescript/no-floating-promises': 'off', // TEMPORAL
     'typescript/require-array-sort-compare': 'off', // TEMPORAL
     'typescript/use-unknown-in-catch-callback-variable': 'off', // TEMPORAL
     'unicorn/catch-error-name': 'off', // TEMPORAL

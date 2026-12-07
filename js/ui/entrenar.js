@@ -387,7 +387,7 @@ function promptResume(panel, activa) {
     btnResume.addEventListener('click', () => {
       s.close();
       _ack = activa.id;
-      renderActiveSession(panel, activa);
+      void renderActiveSession(panel, activa);
     });
     const btnSave = el('button', { class: 'g-btn-secondary', type: 'button' }, ['Guardar y cerrar']);
     btnSave.addEventListener('click', () => {
@@ -565,7 +565,7 @@ function createSession(panel, routineType) {
             _ack = id;
             _openEj = new Set();
             _restOverrides = {};
-            if (!plan) { renderActiveSession(panel, sesion); return null; }
+            if (!plan) { void renderActiveSession(panel, sesion); return null; }
 
             // Cada ejercicio del plan entra solo como ANCLA (set vacío y oculto):
             // la tarjeta aparece sin sets propuestos. La referencia de pesos es
@@ -583,7 +583,7 @@ function createSession(panel, routineType) {
               const nEj = plan.ejercicios.length;
               const nTxt = nEj + (nEj === 1 ? ' ejercicio' : ' ejercicios');
               toast(tplIds.length > 0 ? 'Plantilla ' + tpl.nombre + ': ' + nTxt : 'Tu último ' + routineType + ': ' + nTxt);
-              renderActiveSession(panel, sesion);
+              void renderActiveSession(panel, sesion);
             });
           });
       }),
@@ -947,14 +947,18 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
   const delEx = el('button', { class: 'g-tool-btn g-tool-icon', type: 'button', title: 'Quitar ejercicio', 'aria-label': 'Quitar ejercicio' }, [ICON.trash({ size: 17 })]);
   delEx.addEventListener('click', () => {
     confirmAction('Quitar ejercicio', '¿Quitar "' + ej.nombre + '" y sus sets de esta sesión?', () => {
-      guard(dbGetAllBy('sets', 'sesion_id', sesion.id), 'quitando ejercicio').then((all) => {
-        const mine = all.filter((s) => s.ejercicio_id === ej.id);
-        Promise.all(mine.map((s) => dbDelete('sets', s.id))).then(() => {
-          sesion.ej_orden = (sesion.ej_orden || []).filter((id) => id !== ej.id);
-          _openEj.delete(ej.id);
-          dbPut('sesiones', sesion).then(() => refreshExercises(sesion, listEl));
-        });
-      });
+      // Toda la cadena va dentro de guard(): antes solo la lectura lo estaba, y si
+      // fallaba el borrado de un set o el guardado de la sesión no salía ningún aviso.
+      void guard(
+        dbGetAllBy('sets', 'sesion_id', sesion.id)
+          .then((all) => Promise.all(all.filter((s) => s.ejercicio_id === ej.id).map((s) => dbDelete('sets', s.id))))
+          .then(() => {
+            sesion.ej_orden = (sesion.ej_orden || []).filter((id) => id !== ej.id);
+            _openEj.delete(ej.id);
+            return dbPut('sesiones', sesion);
+          }),
+        'quitando ejercicio'
+      ).then(() => refreshExercises(sesion, listEl));
     }, { destructive: true, okLabel: 'Quitar' });
   });
   tools.appendChild(delEx);
@@ -1041,21 +1045,21 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
     });
     const copyBtn = el('button', { class: 'g-copy-last', type: 'button' }, ['⧉ Copiar estos sets']);
     copyBtn.addEventListener('click', () => {
-      guard(dbGetAllBy('sets', 'sesion_id', sesion.id), 'copiando sets').then((all) => {
+      // Las escrituras también van dentro de guard(): si una falla, sale el aviso.
+      void guard(dbGetAllBy('sets', 'sesion_id', sesion.id).then((all) => {
         const mine = all.filter((s) => s.ejercicio_id === ej.id);
         let orden = mine.length > 0 ? Math.max(...mine.map((s) => s.orden || 0)) : 0;
-        const inserts = prev.sets.map((st) => {
+        return Promise.all(prev.sets.map((st) => {
           orden += 1;
           return dbPut('sets', {
             sesion_id: sesion.id, ejercicio_id: ej.id,
             peso: st.peso, reps: st.reps, orden,
             status: STATUS.PENDING, unidad: st.unidad || null, ts: Date.now()
           });
-        });
-        Promise.all(inserts).then(() => {
-          toast(prev.sets.length + ' sets propuestos');
-          updateSets();
-        });
+        }));
+      }), 'copiando sets').then(() => {
+        toast(prev.sets.length + ' sets propuestos');
+        updateSets();
       });
     });
     lastBody.appendChild(copyBtn);
