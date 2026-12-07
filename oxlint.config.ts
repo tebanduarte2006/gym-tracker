@@ -20,13 +20,25 @@ export default defineConfig({
     'eqeqeq': ['error', 'always', { null: 'ignore' }],
     // console.error y console.warn son el registro de errores de guard() y del arranque.
     'no-console': ['error', { allow: ['error', 'warn'] }],
-    'curly': 'off', // TEMPORAL
-    'prefer-arrow-callback': 'off', // TEMPORAL
-    'typescript/use-unknown-in-catch-callback-variable': 'off', // TEMPORAL
-    'unicorn/catch-error-name': 'off', // TEMPORAL
-    'unicorn/consistent-function-scoping': 'off', // TEMPORAL
-    'unicorn/prefer-dom-node-append': 'off', // TEMPORAL
-    'unicorn/prefer-number-properties': 'off', // TEMPORAL
+    // Estilo establecido del proyecto (más de 300 usos): `if (x) return;` en una línea.
+    // Reescribirlo todo sería ruido sin efecto para el usuario.
+    'curly': 'off',
+    // appendChild es la única forma de insertar nodos en el proyecto (más de 300 usos).
+    // append() sería una segunda forma, y la regla dorada pide una sola.
+    'unicorn/prefer-dom-node-append': 'off',
+    // isNaN e isFinite globales convierten el texto a número antes de comprobar; las
+    // versiones de Number no. Cambiarlas en masa alteraría la validación de entradas que
+    // llegan como texto. Si se cambia una, que sea con su prueba.
+    'unicorn/prefer-number-properties': 'off',
+    // Las funciones auxiliares dentro de un render* viven junto a lo único que las usa.
+    // Sacarlas al nivel del módulo esparce la lógica de la pantalla.
+    'unicorn/consistent-function-scoping': 'off',
+    // sw.js y partes antiguas usan `function () {}` a propósito; es estilo, no un error.
+    'prefer-arrow-callback': 'off',
+    // Nombre de la variable del catch (err, e): estilo.
+    'unicorn/catch-error-name': 'off',
+    // Regla de TypeScript (`: unknown`); este proyecto no tiene tipos.
+    'typescript/use-unknown-in-catch-callback-variable': 'off',
   },
   overrides: [
     {
