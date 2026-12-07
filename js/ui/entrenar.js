@@ -494,8 +494,9 @@ function showStartModal(panel) {
   // Cada fila dice ANTES de tocarla de dónde saldrá la lista: "Plantilla" (fija)
   // o "Sin plantilla" (copia tu última vez). Saberlo después, por un aviso al
   // arrancar, llega tarde para decidir.
-  guard(Promise.all([dbGetAll('sesiones'), dbGetAll('sets'), prefGet(TEMPLATES_PREF, [])]), 'cargando rutinas').then(([ses, sets, rawTpl]) => {
+  void guard(Promise.all([dbGetAll('sesiones'), dbGetAll('sets'), prefGet(TEMPLATES_PREF, []), dbGetAll('ejercicios')]), 'cargando rutinas').then(([ses, sets, rawTpl, ejercicios]) => {
     const plantillas = sanitizeTemplates(rawTpl);
+    const idsExistentes = ejercicios.map((e) => e.id);
     const vistos = new Set();
     const nEjTxt = (n) => n + (n === 1 ? ' ejercicio' : ' ejercicios');
     ses.slice()
@@ -505,10 +506,14 @@ function showStartModal(panel) {
         const key = normalizeKey(x.routine_type);
         if (vistos.has(key)) return;
         vistos.add(key);
+        // Misma cuenta que createSession: solo los ejercicios de la plantilla que
+        // siguen en el directorio. Si no queda ninguno, arranca sin plantilla y la
+        // fila lo dice así.
         const tpl = findTemplate(plantillas, x.routine_type);
-        if (tpl) {
+        const tplIds = tpl ? templateExerciseIds(tpl, idsExistentes) : [];
+        if (tplIds.length > 0) {
           dias.push({ key, nombre: tpl.nombre, plantilla: true,
-            detalle: 'Plantilla · ' + nEjTxt(tpl.ejercicios.length) + ' · ' + fmtDateShort(x.fecha) });
+            detalle: 'Plantilla · ' + nEjTxt(tplIds.length) + ' · ' + fmtDateShort(x.fecha) });
           return;
         }
         const plan = autofillPlan(x.routine_type, ses, sets);
