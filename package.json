@@ -2,9 +2,15 @@
   "name": "gym-tracker",
   "private": true,
   "type": "module",
-  "description": "PWA personal de Esteban para trackear progreso en el gimnasio. Sin dependencias.",
+  "description": "PWA personal de Esteban para trackear progreso en el gimnasio. La app no tiene dependencias; npm solo trae el lint (devDependencies).",
   "scripts": {
     "test": "node --test",
-    "check": "node scripts/check-syntax.mjs"
+    "check": "node scripts/check-syntax.mjs",
+    "lint": "oxlint ."
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "oxlint": "^1.97.0",
+    "tsrs": "^7.1.0-rc.1"
   }
 }

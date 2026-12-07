@@ -1,5 +1,6 @@
-# CI — corre en cada push/PR: tests + chequeo de sintaxis.
+# CI — corre en cada push/PR: tests + chequeo de sintaxis + lint.
 # Regla del proyecto: un push rojo se corrige de inmediato (CLAUDE.md §4).
+# npm ci solo instala el lint (devDependencies); la app publicada no usa npm.
 name: CI
 on:
   push:
@@ -13,5 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - run: npm ci
       - run: npm test
       - run: npm run check
+      - run: npm run lint
