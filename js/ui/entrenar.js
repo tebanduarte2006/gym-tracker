@@ -949,8 +949,8 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
   const delEx = el('button', { class: 'g-tool-btn g-tool-icon', type: 'button', title: 'Quitar ejercicio', 'aria-label': 'Quitar ejercicio' }, [ICON.trash({ size: 17 })]);
   delEx.addEventListener('click', () => {
     confirmAction('Quitar ejercicio', '¿Quitar "' + ej.nombre + '" y sus sets de esta sesión?', () => {
-      // Toda la cadena va dentro de guard(): antes solo la lectura lo estaba, y si
-      // fallaba el borrado de un set o el guardado de la sesión no salía ningún aviso.
+      // Toda la cadena va dentro de guard(): si falla el borrado de un set o el
+      // guardado de la sesión, sale el aviso.
       void guard(
         dbGetAllBy('sets', 'sesion_id', sesion.id)
           .then((all) => Promise.all(all.filter((s) => s.ejercicio_id === ej.id).map((s) => dbDelete('sets', s.id))))

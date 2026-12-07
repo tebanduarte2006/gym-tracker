@@ -22,7 +22,8 @@ export async function servirRepo() {
     let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (ruta.endsWith('/')) ruta += 'index.html';
     const archivo = path.join(RAIZ, ruta);
-    if (!archivo.startsWith(RAIZ)) { res.writeHead(403).end(); return; }
+    // RAIZ + separador: sin él, una carpeta hermana con el mismo prefijo pasaría el filtro.
+    if (archivo !== RAIZ && !archivo.startsWith(RAIZ + path.sep)) { res.writeHead(403).end(); return; }
     try {
       const cuerpo = await readFile(archivo);
       res.writeHead(200, { 'content-type': TIPOS[path.extname(archivo)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
@@ -94,10 +95,15 @@ export function leerAlmacen(page, almacen) {
     const req = indexedDB.open('gymtracker-db');
     req.onerror = () => mal(req.error);
     req.onsuccess = () => {
-      const tx = req.result.transaction(nombre, 'readonly');
-      const todo = tx.objectStore(nombre).getAll();
-      todo.onsuccess = () => { ok(todo.result); req.result.close(); };
-      todo.onerror = () => mal(todo.error);
+      const db = req.result;
+      try {
+        const todo = db.transaction(nombre, 'readonly').objectStore(nombre).getAll();
+        todo.onsuccess = () => { db.close(); ok(todo.result); };
+        todo.onerror = () => { db.close(); mal(todo.error); };
+      } catch (err) {
+        db.close(); // almacén inexistente: se cierra igual y se informa
+        mal(err);
+      }
     };
   }), almacen);
 }

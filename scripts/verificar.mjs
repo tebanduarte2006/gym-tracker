@@ -53,7 +53,8 @@ const recorridos = {
     const sw = readFileSync(path.join(RAIZ, 'sw.js'), 'utf8').match(/"gymtracker-" \+ "([^"]+)"/)?.[1];
     const app = readFileSync(path.join(RAIZ, 'js/swupdate.js'), 'utf8').match(/APP_VERSION = '([^']+)'/)?.[1];
     ev.versiones = { sw, app };
-    if (!sw || sw !== app) throw new Error(`CACHE de sw.js (${sw}) y APP_VERSION (${app}) no coinciden`);
+    if (!sw || !app) throw new Error('no se pudo leer CACHE de sw.js o APP_VERSION de js/swupdate.js (¿cambió el formato de esa línea?)');
+    if (sw !== app) throw new Error(`CACHE de sw.js (${sw}) y APP_VERSION (${app}) no coinciden`);
     await page.goto(base);
     await page.waitForSelector('.g-modal', { timeout: 10_000 }); // base vacía: ofrece restaurar
     // Si IndexedDB no abre, leerAlmacen lanza y el doctor falla.

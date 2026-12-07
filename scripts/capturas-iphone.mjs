@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { servirRepo, abrirNavegador, restaurarSeed as restaurarSeedArnes, arrastrarConDedo } from './_arnes.mjs';
+import { servirRepo, abrirNavegador, restaurarSeed, arrastrarConDedo } from './_arnes.mjs';
 
 const SALIDA = process.argv[2] ?? path.join(tmpdir(), 'capturas-gym-tracker');
 mkdirSync(SALIDA, { recursive: true });
@@ -97,11 +97,6 @@ async function capturar(page, tema, nombre, completa = false) {
   informe.push({ tema, nombre, ...m, ...revision });
 }
 
-// Restaurar el seed (scripts/_arnes.mjs) capturando sus dos pantallas si hay tema.
-function restaurarSeed(page, tema) {
-  return restaurarSeedArnes(page, BASE, tema ? (nombre) => capturar(page, tema, nombre) : null);
-}
-
 for (const tema of ['light', 'dark']) {
   const contexto = await navegador.newContext({ ...devices['iPhone 11'], colorScheme: tema, hasTouch: true });
   const page = await contexto.newPage();
@@ -110,7 +105,7 @@ for (const tema of ['light', 'dark']) {
 
   // Primera apertura: base vacía → ofrece restaurar el seed → migración de
   // músculos de agosto → revisión de noviembre.
-  await restaurarSeed(page, tema);
+  await restaurarSeed(page, BASE, (nombre) => capturar(page, tema, nombre));
   await capturar(page, tema, '02-entrenar-inicio');
 
   // Movilidad: portada, un paso con animación y el paso con cronómetro. Con
@@ -260,7 +255,7 @@ for (const tema of ['light', 'dark']) {
   });
   const page = await contexto.newPage();
   page.on('pageerror', (e) => errores.push(`texto-grande: ${e.message}`));
-  await restaurarSeed(page, null);
+  await restaurarSeed(page, BASE);
   await capturar(page, 'texto-grande', '02-entrenar-inicio');
   await page.tap('.g-mob-entry');
   await page.waitForSelector('.g-mob-list', { timeout: 10_000 });
