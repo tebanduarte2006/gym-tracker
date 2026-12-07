@@ -15,10 +15,12 @@ export default defineConfig({
     // filter().map() se lee mejor que flatMap o un reduce, y las listas de la app son cortas:
     // juntar las dos pasadas no se nota en el iPhone.
     'quality/no-array-filter-map': 'off',
+    // `x == null` es la forma corta y deliberada de preguntar "null o undefined" (convenciones.md).
+    // Fuera de null, la igualdad estricta sigue obligatoria.
+    'eqeqeq': ['error', 'always', { null: 'ignore' }],
+    // console.error y console.warn son el registro de errores de guard() y del arranque.
+    'no-console': ['error', { allow: ['error', 'warn'] }],
     'curly': 'off', // TEMPORAL
-    'eqeqeq': 'off', // TEMPORAL
-    'no-console': 'off', // TEMPORAL
-    'no-var': 'off', // TEMPORAL
     'prefer-arrow-callback': 'off', // TEMPORAL
     'prefer-const': 'off', // TEMPORAL
     'typescript/use-unknown-in-catch-callback-variable': 'off', // TEMPORAL
@@ -31,4 +33,11 @@ export default defineConfig({
     'unicorn/prefer-number-properties': 'off', // TEMPORAL
     'unicorn/prefer-string-replace-all': 'off', // TEMPORAL
   },
+  overrides: [
+    {
+      // Los scripts de Node informan por consola: es su única salida.
+      files: ['scripts/**'],
+      rules: { 'no-console': 'off' },
+    },
+  ],
 });

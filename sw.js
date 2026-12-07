@@ -1,8 +1,8 @@
 // Service Worker — Gym Tracker
 // Bumpear CACHE en cada deploy (formato gymtracker-YYYYMMDD-N).
 // Archivos nuevos → agregarlos a ASSETS. Ver docs/rutas/publicar-y-verificar.md.
-var CACHE = "gymtracker-" + "20261119-1";
-var ASSETS = [
+const CACHE = "gymtracker-" + "20261119-1";
+const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
@@ -60,7 +60,7 @@ var ASSETS = [
 // 404 (un splash renombrado, un módulo nuevo mal escrito en la lista) tumbaba
 // la instalación entera y la PWA se quedaba clavada en la versión vieja sin
 // decir nada.
-var CORE = ["./", "./index.html", "./styles.css", "./js/main.js"];
+const CORE = ["./", "./index.html", "./styles.css", "./js/main.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
