@@ -38,9 +38,9 @@ export const MUSCLES = MUSCLE_GROUPS.flatMap((g) => g.musculos);
 function key(s) {
   return String(s == null ? '' : s)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/\s+/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 

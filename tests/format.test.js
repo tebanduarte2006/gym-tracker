@@ -45,15 +45,15 @@ test('fmtWeight muestra — sin dato', () => {
 
 test('fmtDuration', () => {
   assert.equal(fmtDuration(0), '00:00');
-  assert.equal(fmtDuration(61000), '01:01');
-  assert.equal(fmtDuration(3661000), '1:01:01');
+  assert.equal(fmtDuration(61_000), '01:01');
+  assert.equal(fmtDuration(3_661_000), '1:01:01');
   assert.equal(fmtDuration(-5), '0:00');
 });
 
 test('fmtHourMin', () => {
   assert.equal(fmtHourMin(0), '0m');
-  assert.equal(fmtHourMin(45 * 60000), '45m');
-  assert.equal(fmtHourMin(95 * 60000), '1h 35m');
+  assert.equal(fmtHourMin(45 * 60_000), '45m');
+  assert.equal(fmtHourMin(95 * 60_000), '1h 35m');
 });
 
 test('normalizeKey quita acentos y case', () => {

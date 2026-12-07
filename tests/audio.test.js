@@ -6,7 +6,7 @@ import { buildAlarmWav, ALARM_PATTERN_SEC } from '../js/audio.js';
 // puede sonar con la pantalla bloqueada en iOS (ver js/audio.js). Un WAV mal
 // formado no da error: simplemente no suena — el fallo más caro posible en un
 // aviso. Por eso se valida la cabecera entera y la forma del audio.
-const SR = 16000;
+const SR = 16_000;
 
 function leerTexto(bytes, off, len) {
   let s = '';
@@ -64,7 +64,7 @@ test('buildAlarmWav: silencio exacto hasta el segundo pedido, y tono después', 
 test('buildAlarmWav: rechaza duraciones imposibles en vez de reservar memoria', () => {
   assert.equal(buildAlarmWav(-1), null);
   assert.equal(buildAlarmWav(NaN), null);
-  assert.equal(buildAlarmWav(99999), null); // 27 horas de WAV en RAM
+  assert.equal(buildAlarmWav(99_999), null); // 27 horas de WAV en RAM
   assert.equal(buildAlarmWav('largo'), null);
 });
 

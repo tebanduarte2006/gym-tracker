@@ -431,7 +431,7 @@ function showStartModal(panel) {
 
   // NO se enfoca el campo al abrir: el teclado taparía la lista de días, que es
   // lo que se usa el 95% de las veces.
-  let dias = [];
+  const dias = [];
   // Hasta que la DB conteste no se sabe si hay días o no. Sin esta bandera, el
   // primer pintado (con `dias` vacío) enseñaba "escribe tu primer día" a alguien
   // que tiene seis: un parpadeo en escritorio, pero en el iPhone con IndexedDB
@@ -826,7 +826,7 @@ function refreshExercises(sesion, listEl) {
       sets.slice().sort((a, b) => (a.orden || a.id) - (b.orden || b.id)).forEach((st) => {
         if (!seen.includes(st.ejercicio_id)) seen.push(st.ejercicio_id);
       });
-      let order = Array.isArray(sesion.ej_orden) && sesion.ej_orden.length > 0
+      const order = Array.isArray(sesion.ej_orden) && sesion.ej_orden.length > 0
         ? sesion.ej_orden.filter((id) => seen.includes(id))
         : seen;
       seen.forEach((id) => { if (!order.includes(id)) order.push(id); });

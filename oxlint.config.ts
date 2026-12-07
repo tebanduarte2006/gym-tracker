@@ -22,16 +22,11 @@ export default defineConfig({
     'no-console': ['error', { allow: ['error', 'warn'] }],
     'curly': 'off', // TEMPORAL
     'prefer-arrow-callback': 'off', // TEMPORAL
-    'prefer-const': 'off', // TEMPORAL
     'typescript/use-unknown-in-catch-callback-variable': 'off', // TEMPORAL
     'unicorn/catch-error-name': 'off', // TEMPORAL
     'unicorn/consistent-function-scoping': 'off', // TEMPORAL
-    'unicorn/numeric-separators-style': 'off', // TEMPORAL
-    'unicorn/prefer-at': 'off', // TEMPORAL
     'unicorn/prefer-dom-node-append': 'off', // TEMPORAL
-    'unicorn/prefer-import-meta-properties': 'off', // TEMPORAL
     'unicorn/prefer-number-properties': 'off', // TEMPORAL
-    'unicorn/prefer-string-replace-all': 'off', // TEMPORAL
   },
   overrides: [
     {

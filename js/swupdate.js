@@ -148,7 +148,7 @@ function waitForInstalled(worker, timeoutMs) {
 export function forceUpdateCheck() {
   if (!_reg) return Promise.resolve('sin-sw');
   return checkForUpdate(true)
-    .then(() => waitForInstalled(_reg.installing, 10000))
+    .then(() => waitForInstalled(_reg.installing, 10_000))
     .then(() => {
       const w = _reg.waiting;
       if (w) { w.postMessage('SKIP_WAITING'); return 'actualizando'; }

@@ -37,11 +37,11 @@
 //     pantalla bloqueada. Es best-effort; la defensa de verdad sigue siendo el
 //     Wake Lock (wakelock.js): durante la sesión la pantalla no se apaga sola.
 
-const SR = 16000;          // Hz del WAV generado (2 kHz queda con 8 muestras/ciclo)
+const SR = 16_000;          // Hz del WAV generado (2 kHz queda con 8 muestras/ciclo)
 const F = 2000;            // fundamental de la alarma
 const DUR_PULSO = 0.14;    // s
 const PULSOS = [0, 0.22, 0.44, 0.90, 1.12, 1.34];  // 3 + pausa + 3
-const LARGO_PATRON = PULSOS[PULSOS.length - 1] + DUR_PULSO + 0.06;
+const LARGO_PATRON = PULSOS.at(-1) + DUR_PULSO + 0.06;
 const MAX_SEGUNDOS = 900;  // 15 min: por encima el WAV pesa más que la app entera
 const RAMPA = 0.005;       // s de ataque/caída, para que el pulso no chasquee
 // Pico real de sin(x) + 0.5·sin(2x) + 0.3·sin(3x), medido (no es 1.8 ni la suma

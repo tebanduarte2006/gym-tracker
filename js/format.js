@@ -69,7 +69,7 @@ export function fmtDuration(ms) {
 
 export function fmtHourMin(ms) {
   if (!isFinite(ms) || ms <= 0) return '0m';
-  const totalMin = Math.floor(ms / 60000);
+  const totalMin = Math.floor(ms / 60_000);
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   if (h === 0) return m + 'm';
@@ -85,11 +85,11 @@ export function normalizeKey(s) {
   if (!s) return '';
   return String(s)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
     // Espacios internos repetidos cuentan como uno: su historial real tiene
     // "Legs  A" (dos espacios) y "Legs A" debe ser el mismo día, no otro.
-    .replace(/\s+/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 

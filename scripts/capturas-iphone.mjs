@@ -16,9 +16,8 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const RAIZ = path.resolve(import.meta.dirname, '..');
 const SALIDA = process.argv[2] ?? path.join(tmpdir(), 'capturas-gym-tracker');
 mkdirSync(SALIDA, { recursive: true });
 
@@ -62,7 +61,7 @@ async function revisarPantalla(page, exceptionSelector = "") {
       const style = getComputedStyle(element);
       return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.display !== "none" && box.bottom > 0 && box.top < innerHeight;
     };
-    const describe = (element) => (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
+    const describe = (element) => (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().replaceAll(/\s+/g, " ").slice(0, 40);
     const floatingLayer = (node) => {
       for (let current = node; current && current !== document.body; current = current.parentElement) {
         if (getComputedStyle(current).position === "fixed") return current;
@@ -129,7 +128,7 @@ async function arrastrarConDedo(page, selector, dy) {
   const cdp = await page.context().newCDPSession(page);
   const box = await page.locator(selector).first().boundingBox();
   const x = box.x + box.width / 2;
-  let y = box.y + box.height / 2;
+  const y = box.y + box.height / 2;
   const toque = (type, yy) => cdp.send('Input.dispatchTouchEvent', {
     type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy, id: 1 }]
   });
@@ -148,12 +147,12 @@ async function arrastrarConDedo(page, selector, dy) {
 // Restaurar el seed y aceptar las dos ofertas de músculos (agosto y noviembre).
 async function restaurarSeed(page, tema) {
   await page.goto(BASE);
-  await page.waitForSelector('.g-modal', { timeout: 10000 });
+  await page.waitForSelector('.g-modal', { timeout: 10_000 });
   if (tema) await capturar(page, tema, '01-restaurar');
   await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Lista de músculos nueva', { timeout: 10000 });
+  await page.waitForSelector('text=Lista de músculos nueva', { timeout: 10_000 });
   await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Revisión de músculos', { timeout: 10000 });
+  await page.waitForSelector('text=Revisión de músculos', { timeout: 10_000 });
   if (tema) await capturar(page, tema, '01b-revision-musculos');
   await page.click('.g-modal:has-text("Revisión de músculos") .g-btn-primary');
   await page.waitForTimeout(800);
@@ -173,10 +172,10 @@ for (const tema of ['light', 'dark']) {
   // Movilidad: portada, un paso con animación y el paso con cronómetro. Con
   // toques reales (tap), no clics: es una pantalla para el pulgar.
   await page.tap('.g-mob-entry');
-  await page.waitForSelector('.g-mob-list', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-list', { timeout: 10_000 });
   await capturar(page, tema, '02a-movilidad-portada', true);
   await page.tap('.g-start-cta');
-  await page.waitForSelector('.g-mob-media img', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-media img', { timeout: 10_000 });
   await page.waitForFunction(() => document.querySelector('.g-mob-media img').complete);
   await capturar(page, tema, '02b-movilidad-paso');
   for (let i = 0; i < 5; i++) await page.tap('.g-mob-nav .g-btn-primary');
@@ -191,10 +190,10 @@ for (const tema of ['light', 'dark']) {
 
   // Sesión: repetir el primer día de la lista (autollenado).
   await page.click('.g-start-cta');
-  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10000 });
+  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10_000 });
   await capturar(page, tema, '03-elegir-dia');
   await page.click('.g-modal .g-list-row');
-  await page.waitForSelector('.g-ex-card', { timeout: 10000 });
+  await page.waitForSelector('.g-ex-card', { timeout: 10_000 });
   await page.waitForTimeout(600);
   await capturar(page, tema, '04-sesion-activa');
 
@@ -320,18 +319,18 @@ for (const tema of ['light', 'dark']) {
   await restaurarSeed(page, null);
   await capturar(page, 'texto-grande', '02-entrenar-inicio');
   await page.tap('.g-mob-entry');
-  await page.waitForSelector('.g-mob-list', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-list', { timeout: 10_000 });
   await page.tap('.g-start-cta');
-  await page.waitForSelector('.g-mob-media img', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-media img', { timeout: 10_000 });
   await capturar(page, 'texto-grande', '02b-movilidad-paso');
   await page.tap('.g-mob-top .g-back-inline');
   await page.waitForSelector('.g-mob-list', { timeout: 5000 });
   await page.tap('.g-back-inline');
   await page.waitForSelector('.g-week-card', { timeout: 5000 });
   await page.click('.g-start-cta');
-  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10000 });
+  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10_000 });
   await page.click('.g-modal .g-list-row');
-  await page.waitForSelector('.g-ex-card', { timeout: 10000 });
+  await page.waitForSelector('.g-ex-card', { timeout: 10_000 });
   await page.click('.g-ex-card .g-ex-head');
   await page.waitForTimeout(600);
   await capturar(page, 'texto-grande', '05-tarjeta-abierta');

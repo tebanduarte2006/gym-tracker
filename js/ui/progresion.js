@@ -382,7 +382,7 @@ function buildChart(card, rows, metrica) {
   if (pts.length > 1) {
     const lineD = 'M ' + pts.map((p) => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' L ');
     const area = document.createElementNS(SVG_NS, 'path');
-    area.setAttribute('d', lineD + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + (H - padY) + ' L ' + pts[0].x.toFixed(1) + ' ' + (H - padY) + ' Z');
+    area.setAttribute('d', lineD + ' L ' + pts.at(-1).x.toFixed(1) + ' ' + (H - padY) + ' L ' + pts[0].x.toFixed(1) + ' ' + (H - padY) + ' Z');
     area.setAttribute('class', 'g-chart-area');
     svg.appendChild(area);
     const ln = document.createElementNS(SVG_NS, 'path');
@@ -406,14 +406,14 @@ function buildChart(card, rows, metrica) {
   });
   const marco = el('div', { class: 'g-chart-frame' }, [svg, capa]);
   card.appendChild(marco);
-  const primero = pesos[0], ultimo = pesos[pesos.length - 1];
+  const primero = pesos[0], ultimo = pesos.at(-1);
   const cambio = primero > 0 ? Math.round(((ultimo - primero) / primero) * 100) : 0;
   card.appendChild(el('div', { class: 'g-chart-axis' }, [
     el('span', {}, [fmtDateShort(rows[0].sesion ? rows[0].sesion.fecha : null)]),
     el('span', { class: 'g-chart-axis-mid' }, [
       fmtInt(ultimo) + ' lbs' + (rows.length > 1 ? ' · ' + (cambio > 0 ? '+' : '') + cambio + ' %' : '')
     ]),
-    el('span', {}, [fmtDateShort(rows[rows.length - 1].sesion ? rows[rows.length - 1].sesion.fecha : null)])
+    el('span', {}, [fmtDateShort(rows.at(-1).sesion ? rows.at(-1).sesion.fecha : null)])
   ]));
   card.appendChild(el('div', { class: 'g-chart-range' }, ['mín ' + fmtInt(minReal) + ' · máx ' + fmtInt(maxReal) + ' lbs']));
 }

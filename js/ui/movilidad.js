@@ -102,7 +102,7 @@ function renderStep(panel, onExit) {
   const { pasos, i } = _run;
   const paso = pasos[i];
   const e = paso.ejercicio;
-  const vueltas = pasos[pasos.length - 1].vuelta;
+  const vueltas = pasos.at(-1).vuelta;
   const porVuelta = pasos.length / vueltas;
 
   const wrap = el('div', { class: 'g-start g-mob-step' });
