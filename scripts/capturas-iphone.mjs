@@ -1,6 +1,7 @@
 // Capturas a tamaño iPhone 11 (414×896 @2x, táctil), en modo claro y oscuro, de
 // las pantallas principales, con el historial real de data/seed.json.
 // Uso:  node scripts/capturas-iphone.mjs [carpeta de salida]
+//       PW_CHANNEL=chrome node scripts/capturas-iphone.mjs   (con el Chrome del equipo)
 // Sirve el repo solo (no hace falta levantar un servidor). Usa el Playwright
 // instalado globalmente (en las sesiones en la nube ya está): NO es una
 // dependencia del proyecto. Si tu cambio es en otra pantalla, agrega su captura
@@ -9,43 +10,18 @@
 // consola, 0 desbordes horizontales, la letra Atkinson cargada, ningún texto de
 // menos de 11px y ninguna área táctil de menos de 44×44 (docs/diseno-ios.md).
 // Repite tres pantallas con el texto del iPhone en "grande" (23px).
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+// El servidor, Playwright, el seed y el dedo vienen de scripts/_arnes.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { servirRepo, abrirNavegador, restaurarSeed as restaurarSeedArnes, arrastrarConDedo } from './_arnes.mjs';
 
-const RAIZ = path.resolve(import.meta.dirname, '..');
 const SALIDA = process.argv[2] ?? path.join(tmpdir(), 'capturas-gym-tracker');
 mkdirSync(SALIDA, { recursive: true });
 
-const TIPOS = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'
-};
-const servidor = createServer(async (req, res) => {
-  let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (ruta.endsWith('/')) ruta += 'index.html';
-  const archivo = path.join(RAIZ, ruta);
-  if (!archivo.startsWith(RAIZ)) { res.writeHead(403).end(); return; }
-  try {
-    const cuerpo = await readFile(archivo);
-    res.writeHead(200, { 'content-type': TIPOS[path.extname(archivo)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
-    res.end(cuerpo);
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise((ok) => { servidor.listen(0, '127.0.0.1', ok); });
-const BASE = `http://127.0.0.1:${servidor.address().port}/`;
-
-function cargarPlaywright() {
-  const require = createRequire(import.meta.url);
-  try { return require('playwright'); } catch { /* no está en el proyecto: se busca el global */ }
-  return require(path.join(execSync('npm root -g').toString().trim(), 'playwright'));
-}
-const { chromium, devices } = cargarPlaywright();
-const navegador = await chromium.launch();
+const servidor = await servirRepo();
+const BASE = servidor.base;
+const { navegador, devices } = await abrirNavegador();
 const informe = [];
 const errores = [];
 
@@ -121,41 +97,9 @@ async function capturar(page, tema, nombre, completa = false) {
   informe.push({ tema, nombre, ...m, ...revision });
 }
 
-// Arrastre con el DEDO de verdad (CDP Input.dispatchTouchEvent), no con el
-// ratón: pulsación larga sobre el centro de `selector`, luego `dy` px hacia
-// abajo en pasos, y soltar. docs/rutas/gestos-y-reordenar.md.
-async function arrastrarConDedo(page, selector, dy) {
-  const cdp = await page.context().newCDPSession(page);
-  const box = await page.locator(selector).first().boundingBox();
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  const toque = (type, yy) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy, id: 1 }]
-  });
-  await toque('touchStart', y);
-  await page.waitForTimeout(450); // vence la pulsación larga (320 ms)
-  const pasos = 12;
-  for (let i = 1; i <= pasos; i++) {
-    await toque('touchMove', y + (dy * i) / pasos);
-    await page.waitForTimeout(16);
-  }
-  await toque('touchEnd', y + dy);
-  await page.waitForTimeout(300);
-  await cdp.detach();
-}
-
-// Restaurar el seed y aceptar las dos ofertas de músculos (agosto y noviembre).
-async function restaurarSeed(page, tema) {
-  await page.goto(BASE);
-  await page.waitForSelector('.g-modal', { timeout: 10_000 });
-  if (tema) await capturar(page, tema, '01-restaurar');
-  await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Lista de músculos nueva', { timeout: 10_000 });
-  await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Revisión de músculos', { timeout: 10_000 });
-  if (tema) await capturar(page, tema, '01b-revision-musculos');
-  await page.click('.g-modal:has-text("Revisión de músculos") .g-btn-primary');
-  await page.waitForTimeout(800);
+// Restaurar el seed (scripts/_arnes.mjs) capturando sus dos pantallas si hay tema.
+function restaurarSeed(page, tema) {
+  return restaurarSeedArnes(page, BASE, tema ? (nombre) => capturar(page, tema, nombre) : null);
 }
 
 for (const tema of ['light', 'dark']) {
@@ -341,7 +285,7 @@ for (const tema of ['light', 'dark']) {
 }
 
 await navegador.close();
-servidor.close();
+await servidor.cerrar();
 writeFileSync(path.join(SALIDA, 'informe.json'), JSON.stringify({ informe, errores }, null, 2));
 
 const fallas = [

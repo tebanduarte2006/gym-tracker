@@ -27,6 +27,7 @@ App completa y en uso diario en el iPhone 11 de Esteban, publicada en GitHub Pag
 - Áreas táctiles por debajo de 44 px a propósito: toggle lbs/kg (36×38), pastillas de filtro (38 de alto), 🗑 de quitar ejercicio (37 de ancho, estrecho a propósito). Medido 2026-09-13; si alguna estorba, se sube.
 
 - **Dos controles segmentados distintos:** `.g-segmented` (Ajustes, elegido invertido) y `.g-seg` (Progresión y Ejercicios, elegido en superficie). Hay que dejar uno en todo el proyecto.
+- **Un aviso tapa el botón principal de una hoja.** Si se abre una confirmación mientras sigue en pantalla un aviso (por ejemplo "Tu último Legs: 6 ejercicios" al empezar), el aviso queda encima del botón rojo **Quitar** y tapa su texto. `.toast` no tiene `pointer-events: none`, así que mientras el aviso esté, un toque en el centro del botón probablemente cae en el aviso (inferencia del CSS; Playwright esperó a que se fuera y por eso el recorrido pasó). Detectado el 2026-12-07 por `node scripts/verificar.mjs quitar-ejercicio` (captura `quitar-ejercicio-confirmacion.png`). Salida probable: subir el aviso cuando hay una hoja abierta.
 - La etiqueta vieja `tipo` de cada ejercicio ya no se muestra; solo ordena el buscador de la sesión. Si algún día estorba, el buscador puede ordenar por la plantilla de la rutina.
 
 ## Ideas anotadas (sin compromiso; requieren OK de Esteban)
