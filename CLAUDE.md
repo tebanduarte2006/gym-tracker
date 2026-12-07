@@ -48,7 +48,9 @@ El proyecto tiene **una estructura fija y una sola forma de hacer cada cosa**, p
 2. Si el pedido es ambiguo o falta un dato que solo Esteban tiene, pregunta **antes** de programar. Si hay un estándar razonable, decide tú y menciónalo al final.
 3. Trabaja en tu rama asignada. Si esa rama ya se fusionó antes, reiníciala desde `main` actualizado.
 4. **Verifica antes de dar algo por terminado**:
-   - `npm test` y `npm run check` (sintaxis de todo el JS).
+   - `npm test`, `npm run check` (sintaxis de todo el JS) y `npm run lint`.
+   - Lo que escribe en IndexedDB: su recorrido en `node scripts/verificar.mjs` (skill `verify-gym-tracker`).
+   - Antes del PR, en una conversación aparte: skills `deslop` y `thermo-nuclear-code-quality-review` (`docs/rutas/calidad-y-revision.md`).
    - Cambios de interfaz: `node scripts/capturas-iphone.mjs` y mira las capturas, en claro y oscuro.
    - **Nada táctil se da por bueno probándolo con el ratón**: eventos táctiles reales (`docs/rutas/gestos-y-reordenar.md`).
 5. Publica: `CACHE` en `sw.js` y `APP_VERSION` en `js/swupdate.js` con el mismo valor `YYYYMMDD-N`; archivo nuevo → `ASSETS` (`docs/rutas/publicar-y-verificar.md`).
@@ -72,7 +74,7 @@ Esteban autorizó (2026-09-26) que **cada agente una su rama a `main` sin pregun
 
 ## 6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`)
 
-- **Stack congelado**: HTML + CSS + JS vanilla con ES modules. Sin npm (el `package.json` es solo para `node --test`), sin frameworks, sin bundlers, sin CDN, sin fuentes remotas.
+- **Stack congelado**: HTML + CSS + JS vanilla con ES modules. La app no usa npm (el `package.json` solo trae `node --test` y el lint como `devDependencies`, excepción del 2026-12-07), sin frameworks, sin bundlers, sin CDN, sin fuentes remotas.
 - **Sin `innerHTML`**: todo DOM por `el()` de `js/dom.js`. Toda promesa de IndexedDB que alimente la interfaz pasa por `guard()`.
 - **Solo sets `Done` cuentan** para PR, 1RM, volumen y gráficas (`isCountable`). Peso 0 con reps es válido.
 - **Peso canónico SIEMPRE en kg** en la base; se muestra en lbs.
@@ -100,6 +102,8 @@ El proyecto tiene un grafo en `graphify-out/`: funciones, archivos y cómo se co
 ```bash
 npm test                          # pruebas (node --test)
 npm run check                     # sintaxis de todo el JS
+npm run lint                      # Oxlint (npm ci la primera vez)
+node scripts/verificar.mjs todos  # recorridos con prueba en IndexedDB (PW_CHANNEL=chrome en el PC de Esteban)
 node scripts/capturas-iphone.mjs  # capturas iPhone 11 en claro y oscuro (sirve el repo solo)
 graphify update .                 # actualizar el mapa del código
 python3 -m http.server 8000       # servir la app a mano

@@ -1,7 +1,7 @@
 // Service Worker — Gym Tracker
 // Bumpear CACHE en cada deploy (formato gymtracker-YYYYMMDD-N).
 // Archivos nuevos → agregarlos a ASSETS. Ver docs/rutas/publicar-y-verificar.md.
-const CACHE = "gymtracker-" + "20261119-1";
+const CACHE = "gymtracker-" + "20261207-1";
 const ASSETS = [
   "./",
   "./index.html",
