@@ -12,19 +12,15 @@ export default defineConfig({
     // Sin TypeScript, instanceof es la forma correcta de comprobar un nodo del DOM o un
     // Uint8Array; la regla está pensada para proyectos con tipos.
     '@nkzw/no-instanceof': 'off',
-    'array-callback-return': 'off', // TEMPORAL
+    // filter().map() se lee mejor que flatMap o un reduce, y las listas de la app son cortas:
+    // juntar las dos pasadas no se nota en el iPhone.
+    'quality/no-array-filter-map': 'off',
     'curly': 'off', // TEMPORAL
     'eqeqeq': 'off', // TEMPORAL
     'no-console': 'off', // TEMPORAL
-    'no-empty': 'off', // TEMPORAL
-    'no-promise-executor-return': 'off', // TEMPORAL
-    'no-unused-expressions': 'off', // TEMPORAL
     'no-var': 'off', // TEMPORAL
     'prefer-arrow-callback': 'off', // TEMPORAL
     'prefer-const': 'off', // TEMPORAL
-    'quality/no-array-filter-map': 'off', // TEMPORAL
-    'quality/no-reduce-accumulator-copy': 'off', // TEMPORAL
-    'typescript/require-array-sort-compare': 'off', // TEMPORAL
     'typescript/use-unknown-in-catch-callback-variable': 'off', // TEMPORAL
     'unicorn/catch-error-name': 'off', // TEMPORAL
     'unicorn/consistent-function-scoping': 'off', // TEMPORAL

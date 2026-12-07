@@ -19,7 +19,8 @@ test('la taxonomía no tiene duplicados ni por nombre ni por normalización', ()
 });
 
 test('MUSCLES es exactamente la concatenación de los grupos', () => {
-  const plano = MUSCLE_GROUPS.reduce((a, g) => a.concat(g.musculos), []);
+  const plano = [];
+  for (const g of MUSCLE_GROUPS) plano.push(...g.musculos);
   assert.deepEqual(MUSCLES, plano);
 });
 

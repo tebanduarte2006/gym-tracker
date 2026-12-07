@@ -37,12 +37,12 @@ const servidor = createServer(async (req, res) => {
     res.end(cuerpo);
   } catch { res.writeHead(404).end(); }
 });
-await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+await new Promise((ok) => { servidor.listen(0, '127.0.0.1', ok); });
 const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 
 function cargarPlaywright() {
   const require = createRequire(import.meta.url);
-  try { return require('playwright'); } catch {}
+  try { return require('playwright'); } catch { /* no está en el proyecto: se busca el global */ }
   return require(path.join(execSync('npm root -g').toString().trim(), 'playwright'));
 }
 const { chromium, devices } = cargarPlaywright();

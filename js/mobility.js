@@ -21,7 +21,8 @@ const MAX_DIAS = 400;
 export function addMobilityDay(dias, ts) {
   const set = new Set((Array.isArray(dias) ? dias : []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
   set.add(dayKey(ts));
-  return [...set].sort().slice(-MAX_DIAS);
+  // Claves AAAA-MM-DD: el orden de texto es el orden de fechas.
+  return [...set].sort((a, b) => a.localeCompare(b)).slice(-MAX_DIAS);
 }
 
 // "5–10 por lado", "6 en cada dirección", "45 s".

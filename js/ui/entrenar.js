@@ -309,7 +309,8 @@ function renderSessionDetail(panel, sesionId, fromAll) {
         () => {
           guard(dbDeleteSessionCascade(sesion.id), 'eliminando sesión').then(() => {
             toast('Sesión eliminada');
-            fromAll ? renderAllSessions(panel) : renderEntrenar(panel);
+            if (fromAll) renderAllSessions(panel);
+            else renderEntrenar(panel);
           });
         },
         { destructive: true, okLabel: 'Eliminar definitivamente' });
@@ -917,7 +918,8 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
     // sí es determinista.
     if (Date.now() - _finArrastre < 400) return;
     const open = card.classList.toggle('open');
-    open ? _openEj.add(ej.id) : _openEj.delete(ej.id);
+    if (open) _openEj.add(ej.id);
+    else _openEj.delete(ej.id);
   });
   card.appendChild(head);
 
@@ -1573,7 +1575,9 @@ function showAddCardioModal(sesion, wrap) {
   s.modal.appendChild(incInput);
 
   guard(dbGetAll('cardio'), 'tipos de cardio').then((all) => {
-    const tipos = [...new Set(all.map((c) => c.tipo).filter(Boolean))].sort();
+    // Orden alfabético en español: con sort() a secas un nombre que empieza con tilde
+    // (Á, É) o en minúscula quedaba al final de la lista.
+    const tipos = [...new Set(all.map((c) => c.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
     attachSuggest(tipoInput, sugg, () => tipos, (n) => { tipoInput.value = n; }, normalizeKey);
   });
 
