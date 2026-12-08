@@ -309,7 +309,8 @@ function renderSessionDetail(panel, sesionId, fromAll) {
         () => {
           guard(dbDeleteSessionCascade(sesion.id), 'eliminando sesión').then(() => {
             toast('Sesión eliminada');
-            fromAll ? renderAllSessions(panel) : renderEntrenar(panel);
+            if (fromAll) renderAllSessions(panel);
+            else renderEntrenar(panel);
           });
         },
         { destructive: true, okLabel: 'Eliminar definitivamente' });
@@ -387,7 +388,7 @@ function promptResume(panel, activa) {
     btnResume.addEventListener('click', () => {
       s.close();
       _ack = activa.id;
-      renderActiveSession(panel, activa);
+      void renderActiveSession(panel, activa);
     });
     const btnSave = el('button', { class: 'g-btn-secondary', type: 'button' }, ['Guardar y cerrar']);
     btnSave.addEventListener('click', () => {
@@ -430,7 +431,7 @@ function showStartModal(panel) {
 
   // NO se enfoca el campo al abrir: el teclado taparía la lista de días, que es
   // lo que se usa el 95% de las veces.
-  let dias = [];
+  const dias = [];
   // Hasta que la DB conteste no se sabe si hay días o no. Sin esta bandera, el
   // primer pintado (con `dias` vacío) enseñaba "escribe tu primer día" a alguien
   // que tiene seis: un parpadeo en escritorio, pero en el iPhone con IndexedDB
@@ -493,8 +494,9 @@ function showStartModal(panel) {
   // Cada fila dice ANTES de tocarla de dónde saldrá la lista: "Plantilla" (fija)
   // o "Sin plantilla" (copia tu última vez). Saberlo después, por un aviso al
   // arrancar, llega tarde para decidir.
-  guard(Promise.all([dbGetAll('sesiones'), dbGetAll('sets'), prefGet(TEMPLATES_PREF, [])]), 'cargando rutinas').then(([ses, sets, rawTpl]) => {
+  void guard(Promise.all([dbGetAll('sesiones'), dbGetAll('sets'), prefGet(TEMPLATES_PREF, []), dbGetAll('ejercicios')]), 'cargando rutinas').then(([ses, sets, rawTpl, ejercicios]) => {
     const plantillas = sanitizeTemplates(rawTpl);
+    const idsExistentes = ejercicios.map((e) => e.id);
     const vistos = new Set();
     const nEjTxt = (n) => n + (n === 1 ? ' ejercicio' : ' ejercicios');
     ses.slice()
@@ -504,10 +506,14 @@ function showStartModal(panel) {
         const key = normalizeKey(x.routine_type);
         if (vistos.has(key)) return;
         vistos.add(key);
+        // Misma cuenta que createSession: solo los ejercicios de la plantilla que
+        // siguen en el directorio. Si no queda ninguno, arranca sin plantilla y la
+        // fila lo dice así.
         const tpl = findTemplate(plantillas, x.routine_type);
-        if (tpl) {
+        const tplIds = tpl ? templateExerciseIds(tpl, idsExistentes) : [];
+        if (tplIds.length > 0) {
           dias.push({ key, nombre: tpl.nombre, plantilla: true,
-            detalle: 'Plantilla · ' + nEjTxt(tpl.ejercicios.length) + ' · ' + fmtDateShort(x.fecha) });
+            detalle: 'Plantilla · ' + nEjTxt(tplIds.length) + ' · ' + fmtDateShort(x.fecha) });
           return;
         }
         const plan = autofillPlan(x.routine_type, ses, sets);
@@ -565,7 +571,7 @@ function createSession(panel, routineType) {
             _ack = id;
             _openEj = new Set();
             _restOverrides = {};
-            if (!plan) { renderActiveSession(panel, sesion); return null; }
+            if (!plan) { void renderActiveSession(panel, sesion); return null; }
 
             // Cada ejercicio del plan entra solo como ANCLA (set vacío y oculto):
             // la tarjeta aparece sin sets propuestos. La referencia de pesos es
@@ -583,7 +589,7 @@ function createSession(panel, routineType) {
               const nEj = plan.ejercicios.length;
               const nTxt = nEj + (nEj === 1 ? ' ejercicio' : ' ejercicios');
               toast(tplIds.length > 0 ? 'Plantilla ' + tpl.nombre + ': ' + nTxt : 'Tu último ' + routineType + ': ' + nTxt);
-              renderActiveSession(panel, sesion);
+              void renderActiveSession(panel, sesion);
             });
           });
       }),
@@ -825,7 +831,7 @@ function refreshExercises(sesion, listEl) {
       sets.slice().sort((a, b) => (a.orden || a.id) - (b.orden || b.id)).forEach((st) => {
         if (!seen.includes(st.ejercicio_id)) seen.push(st.ejercicio_id);
       });
-      let order = Array.isArray(sesion.ej_orden) && sesion.ej_orden.length > 0
+      const order = Array.isArray(sesion.ej_orden) && sesion.ej_orden.length > 0
         ? sesion.ej_orden.filter((id) => seen.includes(id))
         : seen;
       seen.forEach((id) => { if (!order.includes(id)) order.push(id); });
@@ -917,7 +923,8 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
     // sí es determinista.
     if (Date.now() - _finArrastre < 400) return;
     const open = card.classList.toggle('open');
-    open ? _openEj.add(ej.id) : _openEj.delete(ej.id);
+    if (open) _openEj.add(ej.id);
+    else _openEj.delete(ej.id);
   });
   card.appendChild(head);
 
@@ -947,14 +954,18 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
   const delEx = el('button', { class: 'g-tool-btn g-tool-icon', type: 'button', title: 'Quitar ejercicio', 'aria-label': 'Quitar ejercicio' }, [ICON.trash({ size: 17 })]);
   delEx.addEventListener('click', () => {
     confirmAction('Quitar ejercicio', '¿Quitar "' + ej.nombre + '" y sus sets de esta sesión?', () => {
-      guard(dbGetAllBy('sets', 'sesion_id', sesion.id), 'quitando ejercicio').then((all) => {
-        const mine = all.filter((s) => s.ejercicio_id === ej.id);
-        Promise.all(mine.map((s) => dbDelete('sets', s.id))).then(() => {
-          sesion.ej_orden = (sesion.ej_orden || []).filter((id) => id !== ej.id);
-          _openEj.delete(ej.id);
-          dbPut('sesiones', sesion).then(() => refreshExercises(sesion, listEl));
-        });
-      });
+      // Toda la cadena va dentro de guard(): si falla el borrado de un set o el
+      // guardado de la sesión, sale el aviso.
+      void guard(
+        dbGetAllBy('sets', 'sesion_id', sesion.id)
+          .then((all) => Promise.all(all.filter((s) => s.ejercicio_id === ej.id).map((s) => dbDelete('sets', s.id))))
+          .then(() => {
+            sesion.ej_orden = (sesion.ej_orden || []).filter((id) => id !== ej.id);
+            _openEj.delete(ej.id);
+            return dbPut('sesiones', sesion);
+          }),
+        'quitando ejercicio'
+      ).then(() => refreshExercises(sesion, listEl));
     }, { destructive: true, okLabel: 'Quitar' });
   });
   tools.appendChild(delEx);
@@ -1041,21 +1052,21 @@ function buildExerciseCard(sesion, ej, listEl, pos) {
     });
     const copyBtn = el('button', { class: 'g-copy-last', type: 'button' }, ['⧉ Copiar estos sets']);
     copyBtn.addEventListener('click', () => {
-      guard(dbGetAllBy('sets', 'sesion_id', sesion.id), 'copiando sets').then((all) => {
+      // Las escrituras también van dentro de guard(): si una falla, sale el aviso.
+      void guard(dbGetAllBy('sets', 'sesion_id', sesion.id).then((all) => {
         const mine = all.filter((s) => s.ejercicio_id === ej.id);
         let orden = mine.length > 0 ? Math.max(...mine.map((s) => s.orden || 0)) : 0;
-        const inserts = prev.sets.map((st) => {
+        return Promise.all(prev.sets.map((st) => {
           orden += 1;
           return dbPut('sets', {
             sesion_id: sesion.id, ejercicio_id: ej.id,
             peso: st.peso, reps: st.reps, orden,
             status: STATUS.PENDING, unidad: st.unidad || null, ts: Date.now()
           });
-        });
-        Promise.all(inserts).then(() => {
-          toast(prev.sets.length + ' sets propuestos');
-          updateSets();
-        });
+        }));
+      }), 'copiando sets').then(() => {
+        toast(prev.sets.length + ' sets propuestos');
+        updateSets();
       });
     });
     lastBody.appendChild(copyBtn);
@@ -1569,7 +1580,9 @@ function showAddCardioModal(sesion, wrap) {
   s.modal.appendChild(incInput);
 
   guard(dbGetAll('cardio'), 'tipos de cardio').then((all) => {
-    const tipos = [...new Set(all.map((c) => c.tipo).filter(Boolean))].sort();
+    // Orden alfabético en español: con sort() a secas un nombre que empieza con tilde
+    // (Á, É) o en minúscula quedaba al final de la lista.
+    const tipos = [...new Set(all.map((c) => c.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
     attachSuggest(tipoInput, sugg, () => tipos, (n) => { tipoInput.value = n; }, normalizeKey);
   });
 

@@ -8,7 +8,7 @@ import { dbGetAll } from './db.js';
 
 // Versión de la app que este JS cree ser. Debe coincidir con CACHE en sw.js.
 // Se muestra en Ajustes → VERSIÓN junto a la que sirve el SW de verdad.
-export const APP_VERSION = '20261119-1';
+export const APP_VERSION = '20261207-1';
 
 // ─── Service Worker + banner de actualización ─────────────────────────────────
 // Objetivo: que Esteban NUNCA tenga que desinstalar y reinstalar la PWA para
@@ -102,7 +102,7 @@ function checkForUpdate(force) {
 // Hay versión nueva lista. Si no está entrenando, se aplica sola; si está en
 // mitad de una sesión, se le pregunta con el banner.
 function onNewVersionReady(worker) {
-  dbGetAll('sesiones')
+  void dbGetAll('sesiones')
     .then((sesiones) => sesiones.some((s) => s.finalizada !== true))
     .catch(() => true) // ante la duda, preguntar en vez de recargar
     .then((entrenando) => {
@@ -148,7 +148,7 @@ function waitForInstalled(worker, timeoutMs) {
 export function forceUpdateCheck() {
   if (!_reg) return Promise.resolve('sin-sw');
   return checkForUpdate(true)
-    .then(() => waitForInstalled(_reg.installing, 10000))
+    .then(() => waitForInstalled(_reg.installing, 10_000))
     .then(() => {
       const w = _reg.waiting;
       if (w) { w.postMessage('SKIP_WAITING'); return 'actualizando'; }

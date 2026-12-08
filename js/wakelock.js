@@ -30,7 +30,7 @@ async function acquire() {
 
 export function keepAwake() {
   _wanted = true;
-  acquire();
+  void acquire();
 }
 
 export function releaseAwake() {
@@ -40,5 +40,5 @@ export function releaseAwake() {
 
 // iOS suelta el lock al ir a background; lo re-pedimos al volver.
 document.addEventListener('visibilitychange', () => {
-  if (_wanted && document.visibilityState === 'visible' && !_lock) acquire();
+  if (_wanted && document.visibilityState === 'visible' && !_lock) void acquire();
 });

@@ -41,7 +41,9 @@ js/
   ui/icons.js         Iconos SVG inline
   ui/dragorder.js     Reordenar por pulsación larga + arrastre
 tests/                node --test, uno por módulo puro
-scripts/              check-syntax.mjs (npm run check), capturas-iphone.mjs (capturas y verificación)
+scripts/              check-syntax.mjs (npm run check), _arnes.mjs (arnés compartido del navegador),
+                      capturas-iphone.mjs (capturas y reglas de Apple), verificar.mjs (recorridos con prueba en la base)
+oxlint.config.ts      Reglas del lint (npm run lint); cada regla apagada lleva su razón
 data/seed.json        Backup real de habitos-app: datos de prueba
 data/movilidad.json   La rutina de movilidad (la editan agentes, no la app)
 media/movilidad/      Animaciones de la rutina: WebP animado o PNG, ≤ 250 KB
@@ -79,7 +81,8 @@ graphify-out/         Mapa del código (graphify). Se actualiza con `graphify up
 | Espera programada en JS alrededor de una animación | Consultar `sinMovimiento()` | cierre del sheet |
 | Archivo nuevo servido a la app | Agregarlo a `ASSETS` en `sw.js` | — |
 | Animación o demostración de un ejercicio | WebP animado en `<img>` dentro de `media/movilidad/`, 360×360 y ≤ 250 KB; nunca `<video>` ni enlaces a otra web. Receta en `movilidad/fuentes-y-proceso.md` §3 | `.g-mob-media` en `js/ui/movilidad.js` |
-| Script de verificación | `scripts/`; las capturas nuevas se agregan a `capturas-iphone.mjs`, no a otro script | — |
+| Script de verificación | Servidor, Playwright, seed y dedo salen de `scripts/_arnes.mjs`. Las capturas nuevas van a `capturas-iphone.mjs`; un recorrido que prueba una función y lo guardado va a `verificar.mjs`. No se crea un tercer script | `scripts/verificar.mjs` |
+| Promesa que no se espera a propósito | Se marca con `void` (lo exige el lint). Si alimenta la interfaz o escribe, además va dentro de `guard()` | `void guard(…).then(…)` en `buildExerciseCard` |
 | Documentación de un área | `docs/rutas/<tema>.md` + fila en `docs/00-INDICE.md` | `rutas/entrenar.md` |
 
 ## Reglas de código
@@ -95,11 +98,12 @@ graphify-out/         Mapa del código (graphify). Se actualiza con `graphify up
 - **Patrón defectuoso**: cuando arregles uno, busca TODAS sus apariciones (lección 19).
 - **Cambios quirúrgicos**: un propósito por commit, sin refactors de paso. Lo que veas y no te pidieron va a `proyecto/progreso.md`.
 - **Multiplataforma**: nada de rutas absolutas de un equipo ni comandos exclusivos de macOS en scripts del repo.
-- **Dependencias**: ninguna. Ni npm, ni CDN, ni fuentes remotas. Una excepción exige permiso de Esteban y una entrada en `proyecto/decisiones.md`.
+- **Dependencias**: ninguna en la app. Ni npm, ni CDN, ni fuentes remotas. Una excepción exige permiso de Esteban y una entrada en `proyecto/decisiones.md`. La única hoy es el lint (`devDependencies`, 2026-12-07), que no llega a la app publicada.
 
 ## Verificar (no negociable)
 
-- `npm test` y `npm run check` en verde antes de cada commit. El CI los repite.
+- `npm test`, `npm run check` y `npm run lint` en verde antes de cada commit. El CI los repite.
+- Una función que escribe en IndexedDB se prueba con su recorrido de `node scripts/verificar.mjs` (skill `verify-gym-tracker`). Si no tiene recorrido, se le agrega. Detalle en `rutas/calidad-y-revision.md`.
 - **Nada táctil se da por bueno probándolo con el ratón.** Gestos, scroll y áreas de toque se verifican con eventos táctiles reales (`Input.dispatchTouchEvent` por CDP, contexto `devices['iPhone 11']` con `hasTouch: true`). Nació de tres fallos seguidos que pasaron la verificación en escritorio y llegaron rotos al iPhone (lección 44). Si no puedes probarlo así, dilo en la entrega.
 - Una afirmación medible se mide: áreas táctiles con `elementFromPoint`, fluidez con el incremento por frame (lecciones 51 y 59).
 - Cambios de interfaz: `node scripts/capturas-iphone.mjs` y mirar las capturas, en claro y oscuro.

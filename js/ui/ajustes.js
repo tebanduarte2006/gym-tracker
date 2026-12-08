@@ -50,7 +50,7 @@ export function openSettings({ onDataImported } = {}) {
   // al día, y se ve idéntico a estar trabado en la versión vieja.
   s.modal.appendChild(el('div', { class: 'g-modal-sub' }, ['Versión']));
   const verLine = el('div', { class: 'g-version-line' }, ['Versión ' + APP_VERSION]);
-  swVersion().then((sw) => {
+  void swVersion().then((sw) => {
     if (!sw) { verLine.textContent = 'Versión ' + APP_VERSION + ' · sin service worker'; return; }
     const servida = String(sw).replace('gymtracker-', '');
     verLine.textContent = servida === APP_VERSION

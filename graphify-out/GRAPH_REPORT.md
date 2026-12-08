@@ -1,29 +1,30 @@
-# Graph Report - gym-tracker  (2026-11-19)
+# Graph Report - gym-tracker  (2026-12-07)
 
 ## Corpus Check
-- 64 files · ~84,387 words
+- 67 files · ~118,852 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .css 1)
 
 ## Summary
-- 610 nodes · 1962 edges · 33 communities (27 shown, 6 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 282 edges (avg confidence: 0.94)
+- 639 nodes · 2008 edges · 34 communities (29 shown, 5 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 283 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `81a5d688`
+- Built from commit: `b962e625`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- plantillas.js
-- Ruta: arranque y actualizaciones automáticas
-- el
 - Archivos y funciones
+- importer.js
+- progresion.js
+- audio.js
 - Reglas obligatorias
 - enableDragOrder
 - Registro de decisiones
-- muscles.js
+- _arnes.mjs
+- 00-INDICE.md
 - manifest.json
 - gym-tracker: reglas para agentes
 - Guía de vibe coding para gym-tracker
@@ -31,64 +32,67 @@
 - movilidad.js
 - package.json
 - Progreso
-- entrenar.js
+- el
 - Ruta: datos, IndexedDB y respaldos
 - Índice: por dónde empezar según la tarea
-- main.js
+- boot
 - Ruta: movilidad (rutina guiada con animaciones)
 - Ruta: progresión, estadísticas y cálculos
 - Ruta: publicar y verificar
-- Cómo trabajar en este proyecto (vibe coding, lo esencial)
+- README.md
 - rea
-- Ruta: función nueva
+- theme.js
+- sw.js
 - Investigación 2026-11: apps de gimnasio y widgets en iOS
 - Movilidad: fuentes, evidencia y cómo mejorar la rutina
-- Ruta: entrenar (sesión activa, sets, autollenado)
-- plateBreakdown
+- Ruta: calidad y revisión (suite de ingeniería)
+- Ruta: interfaz y diseño
+- ref_node_url
+- entrenar.js
 - Convenciones: una sola forma de hacer cada cosa
 
 ## God Nodes (most connected - your core abstractions)
 1. `el()` - 82 edges
-2. `guard()` - 53 edges
+2. `guard()` - 54 edges
 3. `clear()` - 38 edges
 4. `toast()` - 38 edges
 5. `dbGetAll()` - 35 edges
-6. `Registro de decisiones` - 31 edges
-7. `sheet()` - 30 edges
-8. `buildExerciseCard()` - 30 edges
+6. `Registro de decisiones` - 32 edges
+7. `buildExerciseCard()` - 30 edges
+8. `sheet()` - 30 edges
 9. `Archivos y funciones` - 30 edges
 10. `normalizeKey()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Pendientes técnicos conocidos` --references--> `refreshExercises()`  [INFERRED]
-  docs/proyecto/progreso.md → js/ui/entrenar.js
+- `Reglas` --references--> `beep()`  [INFERRED]
+  docs/rutas/movilidad.md → js/audio.js
 - `D8. "Deshacer" no se va con un reloj` --references--> `toast()`  [INFERRED]
+  docs/diseno-ios.md → js/dom.js
+- `Reglas que no se rompen` --references--> `guard()`  [INFERRED]
+  docs/rutas/calidad-y-revision.md → js/dom.js
+- `D6. Reducir movimiento` --references--> `sinMovimiento()`  [INFERRED]
   docs/diseno-ios.md → js/dom.js
 - `2026-11-16 · Plantillas fijas por rutina (reemplaza en parte la de 2026-08-12)` --references--> `normalizeKey()`  [INFERRED]
   docs/proyecto/decisiones.md → js/format.js
-- `Qué es` --references--> `exportData()`  [INFERRED]
-  docs/rutas/datos-y-respaldos.md → js/ui/ajustes.js
-- `D7. Volver y Cerrar son símbolos, no palabras` --references--> `backButton()`  [INFERRED]
-  docs/diseno-ios.md → js/ui/icons.js
 
 ## Import Cycles
-- 2-file cycle: `js/ui/ejercicios.js -> js/ui/plantillas.js -> js/ui/ejercicios.js`
+- None detected.
 
-## Communities (33 total, 6 thin omitted)
+## Communities (34 total, 5 thin omitted)
 
-### Community 0 - "plantillas.js"
-Cohesion: 0.21
-Nodes (24): Archivos y funciones, Directorio por grupo muscular (2026-11-16), graphify, Lecciones que aplican, Plantillas (2026-11-16), Qué es, Revisión de noviembre de 2026, Ruta: ejercicios y taxonomía de músculos (+16 more)
+### Community 0 - "Archivos y funciones"
+Cohesion: 0.10
+Nodes (44): Archivos y funciones, Cómo probar, Directorio por grupo muscular (2026-11-16), graphify, Lecciones que aplican, Plantillas (2026-11-16), Qué es, Revisión de noviembre de 2026 (+36 more)
 
-### Community 1 - "Ruta: arranque y actualizaciones automáticas"
-Cohesion: 0.29
-Nodes (7): Arranque (por qué index.html NO está vacío), Cómo probar, graphify, Lecciones que aplican, Qué es, Reglas, Ruta: arranque y actualizaciones automáticas
+### Community 1 - "importer.js"
+Cohesion: 0.18
+Nodes (11): ALARM_PATTERN_SEC, KG_PER_LB, buildExport(), EXPORT_VERSION, normalizeBackup(), parseMuscles(), PREFS_IMPORTABLES, toKg() (+3 more)
 
-### Community 2 - "el"
+### Community 2 - "progresion.js"
 Cohesion: 0.11
-Nodes (48): Reglas de código, 2026-10-04 · El autollenado propone ejercicios, no sets, Algoritmos de progresión publicados, Cómo funcionan las apps de gimnasio, Qué evitar (quejas de usuarios), Cómo probar, Archivos y funciones, Gráfica del ejercicio (2026-11-12) (+40 more)
+Nodes (52): 2026-10-04 · El autollenado propone ejercicios, no sets, Historial de cambios, Algoritmos de progresión publicados, Cómo funcionan las apps de gimnasio, Qué evitar (quejas de usuarios), Cómo probar, Archivos y funciones, Gráfica del ejercicio (2026-11-12) (+44 more)
 
-### Community 3 - "Archivos y funciones"
+### Community 3 - "audio.js"
 Cohesion: 0.13
 Nodes (35): Alarma de descanso (reescrita el 2026-09-13), Archivos y funciones, Barra de descanso, reloj de la tarjeta y pantalla bloqueada (2026-11-12), Cómo probar, graphify, Lecciones que aplican, Qué es, Reglas de producto (+27 more)
 
@@ -102,43 +106,43 @@ Nodes (23): Archivos y funciones, Cómo probar, Gestos táctiles en iOS (leer an
 
 ### Community 6 - "Registro de decisiones"
 Cohesion: 0.06
-Nodes (30): 2026-07-28 · Descanso: 90 s por defecto, configurable por ejercicio o por sesión, 2026-07-28 · Nace gym-tracker, separado de habitos-app, 2026-07-28 · Solo sets `Done` cuentan para PR, volumen y gráficas, 2026-07-28 · Stack: HTML + CSS + JS vanilla con ES modules, sin dependencias, 2026-07-28 · Unidades: guardar en kg, mostrar en lbs, teclear en ambas, 2026-08-02 · Actualización automática, nunca reinstalar, 2026-08-12 · Autollenado desde la última sesión, NO plantillas (reemplazada en parte el 2026-11-16), 2026-08-12 · Estética "Vidrio Negro" (reemplazada el 2026-09-26) (+22 more)
+Nodes (31): 2026-07-28 · Descanso: 90 s por defecto, configurable por ejercicio o por sesión, 2026-07-28 · Nace gym-tracker, separado de habitos-app, 2026-07-28 · Solo sets `Done` cuentan para PR, volumen y gráficas, 2026-07-28 · Stack: HTML + CSS + JS vanilla con ES modules, sin dependencias, 2026-07-28 · Unidades: guardar en kg, mostrar en lbs, teclear en ambas, 2026-08-02 · Actualización automática, nunca reinstalar, 2026-08-12 · Autollenado desde la última sesión, NO plantillas (reemplazada en parte el 2026-11-16), 2026-08-12 · Estética "Vidrio Negro" (reemplazada el 2026-09-26) (+23 more)
 
-### Community 7 - "muscles.js"
-Cohesion: 0.06
-Nodes (41): Cómo probar, Archivos, Cómo probar, graphify, Lecciones que aplican, Pendiente de confirmar en el iPhone, Qué es, Reglas (+33 more)
+### Community 7 - "_arnes.mjs"
+Cohesion: 0.11
+Nodes (26): Reglas, ref_node_child_process, ref_node_fs, ref_node_http, ref_node_module, ref_node_os, ref_node_path, abrirNavegador() (+18 more)
 
 ### Community 9 - "manifest.json"
 Cohesion: 0.17
 Nodes (11): background_color, description, display, icons, lang, name, orientation, scope (+3 more)
 
 ### Community 10 - "gym-tracker: reglas para agentes"
-Cohesion: 0.18
-Nodes (11): 0. Regla dorada: estandarizar (antes de escribir una línea), 1. Quién es el dueño y qué quiere, 2. Cómo comunicarte con Esteban, 3. Ahorro de tokens: lee solo lo necesario, 4. Flujo de trabajo estándar, 5. Merge automático: autorización permanente de Esteban, 6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`), 7. graphify (mapa del código, ahorra tokens) (+3 more)
+Cohesion: 0.20
+Nodes (10): 0. Regla dorada: estandarizar (antes de escribir una línea), 1. Quién es el dueño y qué quiere, 2. Cómo comunicarte con Esteban, 3. Ahorro de tokens: lee solo lo necesario, 4. Flujo de trabajo estándar, 5. Merge automático: autorización permanente de Esteban, 7. graphify (mapa del código, ahorra tokens), 8. Comandos (+2 more)
 
 ### Community 11 - "Guía de vibe coding para gym-tracker"
 Cohesion: 0.20
 Nodes (10): 0. La idea en una frase, 1. Cómo pedir algo: cuatro partes, 2. Pasos pequeños y verificables, 3. La documentación que el agente mantiene, 4. Git sin tecnicismos: nunca perder trabajo, 5. Verificar sin saber programar, 6. Patrones de falla y cómo detectarlos, 7. Plantilla para pedir una función nueva (+2 more)
 
 ### Community 12 - "Pruebas en el iPhone"
-Cohesion: 0.13
-Nodes (15): Actualizaciones (nunca reinstalar), Ajustes y Apariencia (2026-10-02), Arranque, Buscador, récords, descanso y discos (pendiente, 2026-11-12), Descanso y alarma, Entrenar, Movilidad 3: rotación interna y aductores (pendiente, 2026-11-19), Movilidad con énfasis en el hombro (pendiente, 2026-11-16) (+7 more)
+Cohesion: 0.12
+Nodes (16): Actualizaciones (nunca reinstalar), Ajustes y Apariencia (2026-10-02), Arranque, Buscador, récords, descanso y discos (pendiente, 2026-11-12), Descanso y alarma, Entrenar, Movilidad 3: rotación interna y aductores (pendiente, 2026-11-19), Movilidad con énfasis en el hombro (pendiente, 2026-11-16) (+8 more)
 
 ### Community 13 - "movilidad.js"
-Cohesion: 0.17
-Nodes (25): Archivos y funciones, dayKey(), addMobilityDay(), buildSteps(), dosisText(), estimateMinutes(), MOBILITY_PREF, validateRoutine() (+17 more)
+Cohesion: 0.22
+Nodes (22): Archivos y funciones, dayKey(), addMobilityDay(), buildSteps(), dosisText(), estimateMinutes(), MOBILITY_PREF, validateRoutine() (+14 more)
 
 ### Community 14 - "package.json"
-Cohesion: 0.25
-Nodes (7): description, name, private, scripts, check, test, type
+Cohesion: 0.12
+Nodes (15): description, devDependencies, @cloudflare/oxlint-config, oxlint, tsrs, name, private, scripts (+7 more)
 
 ### Community 15 - "Progreso"
 Cohesion: 0.29
 Nodes (6): Estado (2026-11-16), Ideas anotadas (sin compromiso; requieren OK de Esteban), Lo que sigue, Pendiente de probar en el iPhone (Esteban), Pendientes técnicos conocidos, Progreso
 
-### Community 16 - "entrenar.js"
-Cohesion: 0.12
-Nodes (84): Dónde va cada cosa, Archivos y funciones, Las tarjetas de ejercicio NO se abren solas (2026-09-13), Modelo de sets: propuesto vs registrado (leer antes de tocar `entrenar.js`), Cómo construirla, dbDelete(), dbGetAll(), dbGetAllBy() (+76 more)
+### Community 16 - "el"
+Cohesion: 0.14
+Nodes (60): 6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`), Dónde va cada cosa, Archivos y funciones, Cómo construirla, dbBulkImport(), dbDelete(), dbDeleteSessionCascade(), dbGet() (+52 more)
 
 ### Community 17 - "Ruta: datos, IndexedDB y respaldos"
 Cohesion: 0.25
@@ -148,9 +152,9 @@ Nodes (8): Cómo probar, Esquema IndexedDB (`gymtracker-db` v1), graphify, Lecci
 Cohesion: 0.33
 Nodes (6): Antes de escribir código, Documentos para Esteban (lenguaje sencillo), Mantener este índice, Memoria del proyecto, Referencias viejas "README §N", Índice: por dónde empezar según la tarea
 
-### Community 19 - "main.js"
-Cohesion: 0.07
-Nodes (60): Historial de cambios, Lecciones aprendidas, Actualizaciones automáticas (nunca hay que reinstalar la PWA), Archivos y funciones, Archivos y funciones, Agregar ejercicio, récords y discos (2026-11-12), Archivos y funciones, Cómo probar (+52 more)
+### Community 19 - "boot"
+Cohesion: 0.09
+Nodes (36): Lecciones aprendidas, Actualizaciones automáticas (nunca hay que reinstalar la PWA), Archivos y funciones, Arranque (por qué index.html NO está vacío), Cómo probar, graphify, Lecciones que aplican, Qué es (+28 more)
 
 ### Community 20 - "Ruta: movilidad (rutina guiada con animaciones)"
 Cohesion: 0.33
@@ -164,45 +168,53 @@ Nodes (6): Cómo probar, graphify, Lecciones que aplican, Qué es, Reglas, Ruta:
 Cohesion: 0.33
 Nodes (6): Cómo se publica hoy, Lecciones que aplican, Pasos de cada entrega, Ruta: publicar y verificar, Verificar en el iPhone (lo hace Esteban), Verificar en navegador
 
-### Community 23 - "Cómo trabajar en este proyecto (vibe coding, lo esencial)"
-Cohesion: 0.33
+### Community 23 - "README.md"
+Cohesion: 0.20
 Nodes (6): 1. Cada pedido tiene cuatro partes, 2. Rutina de cada sesión, 3. Señales de alarma, Cómo trabajar en este proyecto (vibe coding, lo esencial), Estado, Gym Tracker
+
+### Community 25 - "theme.js"
+Cohesion: 0.33
+Nodes (9): applyThemePreference(), darkModeQuery(), readThemePreference(), saveThemePreference(), startThemeSync(), THEME_COLORS, THEME_LABELS, THEME_STORAGE_KEY (+1 more)
 
 ### Community 28 - "Movilidad: fuentes, evidencia y cómo mejorar la rutina"
 Cohesion: 0.20
 Nodes (10): 1. Proceso estándar para cambiar la rutina, 2. Evidencia (qué sabemos y qué no), 3. Dónde conseguir animaciones (de mejor a peor), 4. Sacar el contenido de un video sin verlo, 5. Ideas para después (sin compromiso), 6. Registro de cambios de la rutina, 7. Hombros de Esteban: test y fisioterapia (2026-11-16), Movilidad: fuentes, evidencia y cómo mejorar la rutina (+2 more)
 
-### Community 29 - "Ruta: entrenar (sesión activa, sets, autollenado)"
-Cohesion: 0.40
-Nodes (5): graphify, Lecciones que aplican, Qué es, Render quirúrgico (regla de UI), Ruta: entrenar (sesión activa, sets, autollenado)
+### Community 29 - "Ruta: calidad y revisión (suite de ingeniería)"
+Cohesion: 0.25
+Nodes (7): Archivos, Cuándo se usa cada pieza, Cómo probar, Lecciones que aplican, Qué es, Reglas que no se rompen, Ruta: calidad y revisión (suite de ingeniería)
 
-### Community 33 - "plateBreakdown"
-Cohesion: 0.19
-Nodes (8): ALARM_PATTERN_SEC, DEFAULT_BAR_LBS, DEFAULT_PLATES_LBS, nearestLoadable(), plateBreakdown(), plateSummary(), pintarDiscos(), render()
+### Community 30 - "Ruta: interfaz y diseño"
+Cohesion: 0.25
+Nodes (8): Archivos, Cómo probar, graphify, Lecciones que aplican, Pendiente de confirmar en el iPhone, Qué es, Ruta: interfaz y diseño, Tokens (usa estos nombres; no hay otros)
+
+### Community 33 - "entrenar.js"
+Cohesion: 0.10
+Nodes (50): Reglas de código, Agregar ejercicio, récords y discos (2026-11-12), Archivos y funciones, graphify, Las tarjetas de ejercicio NO se abren solas (2026-09-13), Lecciones que aplican, Modelo de sets: propuesto vs registrado (leer antes de tocar `entrenar.js`), Qué es (+42 more)
 
 ### Community 34 - "Convenciones: una sola forma de hacer cada cosa"
 Cohesion: 0.33
 Nodes (5): Commits y ramas, Convenciones: una sola forma de hacer cada cosa, Instrucciones para Esteban, Mapa de archivos, Verificar (no negociable)
 
 ## Knowledge Gaps
-- **1 isolated node(s):** `npx`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 218 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **217 isolated node(s):** `npx`, `PULSOS`, `MESES`, `TABS`, `RENOMBRES` (+212 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 229 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Registro de decisiones` connect `Registro de decisiones` to `el`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `Registro de decisiones` connect `Registro de decisiones` to `00-INDICE.md`, `progresion.js`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `el()` connect `el` to `Archivos y funciones`, `entrenar.js`, `progresion.js`, `audio.js`, `enableDragOrder`, `movilidad.js`, `boot`, `theme.js`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `Historial de cambios` connect `progresion.js` to `Archivos y funciones`, `entrenar.js`, `audio.js`, `00-INDICE.md`, `el`, `boot`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `el()` (e.g. with `6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`)` and `Dónde va cada cosa`) actually correct?**
   _`el()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `npx` to the rest of the system?**
-  _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `el` be split into smaller, more focused modules?**
-  _Cohesion score 0.11298701298701298 - nodes in this community are weakly interconnected._
-- **Why does `el()` connect `entrenar.js` to `plantillas.js`, `plateBreakdown`, `el`, `Archivos y funciones`, `enableDragOrder`, `gym-tracker: reglas para agentes`, `movilidad.js`, `main.js`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `guard()` (e.g. with `6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`)` and `Dónde va cada cosa`) actually correct?**
-  _`guard()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Archivos y funciones` be split into smaller, more focused modules?**
-  _Cohesion score 0.13363363363363365 - nodes in this community are weakly interconnected._
+- **Are the 3 inferred relationships involving `guard()` (e.g. with `6. Reglas técnicas (resumen; detalle en `docs/convenciones.md`)` and `Dónde va cada cosa`) actually correct?**
+  _`guard()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 2 inferred relationships involving `clear()` (e.g. with `Historial de cambios` and `Reglas (2026-09-13)`) actually correct?**
+  _`clear()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `npx`, `PULSOS`, `MESES` to the rest of the system?**
+  _217 weakly-connected nodes found - possible documentation gaps or missing edges._

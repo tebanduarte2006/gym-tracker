@@ -6,7 +6,7 @@ La pestaña Entrenar: pantalla de inicio (últimos 7 días + sesiones recientes)
 ## Archivos y funciones
 | Dónde | Qué |
 |---|---|
-| `js/ui/entrenar.js` (1.550 líneas: **no lo leas entero**, usa `graphify explain`) | `renderEntrenar` (entrada, devuelve promesa), `renderStartScreen`, `showStartModal` (elegir día), `createSession`, `renderActiveSession`, `refreshExercises` (reconstruye la lista), `buildExerciseCard` (tarjeta con su `updateSets()` interno), `buildSetRow` / `buildAddSetRow`, `openEditSetModal`, `attachExercise`, `confirmFinalize` / `finalizeSession`, `colapsable` (abrir/cerrar tarjetas) |
+| `js/ui/entrenar.js` (1.720 líneas: **no lo leas entero**, usa `graphify explain`) | `renderEntrenar` (entrada, devuelve promesa), `renderStartScreen`, `showStartModal` (elegir día), `createSession`, `renderActiveSession`, `refreshExercises` (reconstruye la lista), `buildExerciseCard` (tarjeta con su `updateSets()` interno), `buildSetRow` / `buildAddSetRow`, `openEditSetModal`, `attachExercise`, `confirmFinalize` / `finalizeSession`, `colapsable` (abrir/cerrar tarjetas) |
 | `js/stats.js` [puro] | `STATUS`, `isCountable`, `isPlaceholder`, `autofillPlan` (propuesta del día), `suggestNextSet` (set fantasma), `sessionName`, `weekSummary` |
 | `js/format.js` [puro] | `inputToKg`, `fmtWeight`, `normalizeKey` (comparar nombres de días) |
 | `js/ui/modals.js` | `sheet`, `confirmAction`, `once` (contra el doble toque) |
@@ -102,7 +102,7 @@ ninguna ventana de tiempo alrededor del render lo arregla — solo no hacerlo.
 
 ## Cómo probar
 - `npm test` cubre `autofillPlan`, `isCountable`, `suggestNextSet`, `weekSummary` (`tests/stats.test.js`).
-- En navegador: `node scripts/capturas-iphone.mjs` restaura el seed real y recorre la sesión activa (ver [publicar-y-verificar.md](publicar-y-verificar.md)). Cualquier cosa táctil: eventos táctiles reales, nunca el ratón (convenciones.md, "Verificar").
+- En navegador: `node scripts/capturas-iphone.mjs` restaura el seed real y recorre la sesión activa (ver [publicar-y-verificar.md](publicar-y-verificar.md)). Registrar un set, quitar un ejercicio y copiar los sets de la última sesión tienen recorrido con prueba en la base: `node scripts/verificar.mjs todos`. Cualquier cosa táctil: eventos táctiles reales, nunca el ratón (convenciones.md, "Verificar").
 
 ## Lecciones que aplican
 3, 6, 7, 8, 23, 25, 28, 29, 30, 43 (`docs/proyecto/lecciones.md`).

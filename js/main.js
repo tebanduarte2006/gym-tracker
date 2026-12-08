@@ -59,7 +59,7 @@ function boot() {
   if (settingsBtn) settingsBtn.addEventListener('click', () => openSettings({
     onDataImported: () => {
       const tab = TABS.find((t) => t.id === _tabActivo);
-      if (tab) paintTab(tab, panels[tab.id]);
+      if (tab) void paintTab(tab, panels[tab.id]);
     }
   }));
 
@@ -78,7 +78,7 @@ function boot() {
     if (esq) esq.remove();
     entrar(primero);
   };
-  paintTab(TABS[0], primero).then(mostrarPrimero);
+  void paintTab(TABS[0], primero).then(mostrarPrimero);
   // Tope de seguridad: si la primera lectura se eterniza, el esqueleto se
   // queda (que es lo correcto, para eso está) pero no más allá de esto. El
   // vigilante de los 8 s de index.html sigue cubriendo el caso de que nunca
@@ -103,7 +103,7 @@ function maybeOfferMuscleMigration() {
     .then(([ejercicios, yaDecidido]) => {
       if (yaDecidido || ejercicios.length === 0) { maybeOfferMuscleReview(); return; }
       const plan = planMuscleMigration(ejercicios);
-      if (plan.length === 0) { prefSet('musculos_migrados', true); maybeOfferMuscleReview(); return; }
+      if (plan.length === 0) { void prefSet('musculos_migrados', true); maybeOfferMuscleReview(); return; }
 
       const s = sheet('Lista de músculos nueva');
       s.modal.appendChild(el('div', { class: 'g-modal-body' }, [
@@ -154,7 +154,7 @@ function maybeOfferMuscleMigration() {
       });
       const no = el('button', { class: 'g-btn-secondary', type: 'button' }, ['Dejarlo como está']);
       no.addEventListener('click', () => {
-        prefSet('musculos_migrados', true);
+        void prefSet('musculos_migrados', true);
         s.close();
         maybeOfferMuscleReview();
       });
@@ -181,7 +181,7 @@ function maybeOfferMuscleReview() {
       const enPlantilla = new Set();
       sanitizeTemplates(plantillas).forEach((t) => t.ejercicios.forEach((id) => enPlantilla.add(id)));
       const plan = planMuscleReview(ejercicios, (id) => usos[id] || 0, (id) => enPlantilla.has(id));
-      if (plan.cambios.length === 0 && plan.borrar.length === 0) { prefSet(MUSCLE_REVIEW_PREF, true); return; }
+      if (plan.cambios.length === 0 && plan.borrar.length === 0) { void prefSet(MUSCLE_REVIEW_PREF, true); return; }
 
       const s = sheet('Revisión de músculos');
       s.modal.appendChild(el('div', { class: 'g-modal-body' }, [
@@ -230,7 +230,7 @@ function maybeOfferMuscleReview() {
       });
       const no = el('button', { class: 'g-btn-secondary', type: 'button' }, ['Dejarlo como está']);
       no.addEventListener('click', () => {
-        prefSet(MUSCLE_REVIEW_PREF, true);
+        void prefSet(MUSCLE_REVIEW_PREF, true);
         s.close();
       });
       s.modal.appendChild(ok);
@@ -349,7 +349,7 @@ function switchTab(activeId, panels) {
   };
   const listo = () => { datos = true; relevo(); };
 
-  paintTab(tab, entrante).then(listo);
+  void paintTab(tab, entrante).then(listo);
   setTimeout(listo, TOPE_MS);
   if (!quieto) setTimeout(() => { salida = true; relevo(); }, SALIDA_MS);
   else relevo();
@@ -392,7 +392,7 @@ function maybeOfferSeed(panels) {
           });
           const skip = el('button', { class: 'g-btn-secondary', type: 'button' }, ['Empezar de cero']);
           skip.addEventListener('click', () => {
-            prefSet('seed_decidido', true);
+            void prefSet('seed_decidido', true);
             s.close();
           });
           s.modal.appendChild(ok);

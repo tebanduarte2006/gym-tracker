@@ -21,7 +21,7 @@ export const TEMPLATES_PREF = 'plantillas';
 
 // Nombre limpio para mostrar y guardar: sin espacios repetidos ni sobrantes.
 export function cleanTemplateName(nombre) {
-  return String(nombre == null ? '' : nombre).replace(/\s+/g, ' ').trim();
+  return String(nombre == null ? '' : nombre).replaceAll(/\s+/g, ' ').trim();
 }
 
 // Deja la lista en forma canónica: descarta entradas rotas, ids repetidos dentro

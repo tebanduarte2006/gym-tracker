@@ -1,25 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import {
   MUSCLES, MUSCLE_GROUPS, isCanonical, canonicalMuscle,
   canonicalizeExercise, planMuscleMigration, needsMuscleMigration, isVagueRegion
 } from '../js/muscles.js';
 import { normalizeBackup } from '../js/importer.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(import.meta.dirname, '..');
 
 test('la taxonomía no tiene duplicados ni por nombre ni por normalización', () => {
-  const key = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const key = (s) => s.normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
   const claves = MUSCLES.map(key);
   assert.equal(new Set(claves).size, MUSCLES.length, 'hay músculos duplicados');
   assert.equal(new Set(MUSCLES).size, MUSCLES.length);
 });
 
 test('MUSCLES es exactamente la concatenación de los grupos', () => {
-  const plano = MUSCLE_GROUPS.reduce((a, g) => a.concat(g.musculos), []);
+  const plano = [];
+  for (const g of MUSCLE_GROUPS) plano.push(...g.musculos);
   assert.deepEqual(MUSCLES, plano);
 });
 

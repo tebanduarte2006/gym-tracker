@@ -21,6 +21,13 @@ Los agentes agregan aquí la lista de cada función nueva, y marcan con **(pendi
 - [ ] El rojo solo aparece en lo que borra algo.
 - [ ] Durante una sesión real, a un brazo de distancia, leo sin esfuerzo el peso y las repeticiones.
 
+## Revisión de calidad (pendiente, 2026-12-07)
+Casi todo el cambio es interno (orden del código y pruebas automáticas). Lo que sí puedes notar:
+- [ ] **Ajustes** (⚙︎) → VERSIÓN dice **20261207-1 · al día** (sal de la app y vuelve si sigue la anterior).
+- [ ] Durante una sesión, quito un ejercicio con la caneca → **Quitar**: la tarjeta desaparece como antes.
+- [ ] En **Última sesión** de un ejercicio toco **⧉ Copiar estos sets**: dice **N sets propuestos** y aparecen.
+- [ ] Al agregar cardio, las sugerencias del tipo salen en orden alfabético (las que empiezan con tilde ya no quedan al final).
+
 ## Plantillas y revisión de músculos (pendiente, 2026-11-16)
 - [ ] Al abrir la app después de la actualización aparece **Revisión de músculos** con 17 ejercicios (antes → después) y 2 que se borran (Single Leg Extension, High-To-Low Cable Fly). Toco **Aplicar** y dice **Músculos revisados**.
 - [ ] **Ejercicios**: arriba veo **Plantillas | Ejercicios**. En **Ejercicios** la lista está agrupada en EMPUJE, TIRÓN, CORE y PIERNA (Cable Crunches ya no sale en piernas).

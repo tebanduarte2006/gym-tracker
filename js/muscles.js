@@ -31,16 +31,16 @@ export const MUSCLE_GROUPS = [
   { grupo: 'Pierna', musculos: ['Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Aductores', 'Abductores', 'Gemelos'] }
 ];
 
-export const MUSCLES = MUSCLE_GROUPS.reduce((acc, g) => acc.concat(g.musculos), []);
+export const MUSCLES = MUSCLE_GROUPS.flatMap((g) => g.musculos);
 
 // Normalizador local: este módulo no debe depender de format.js para algo tan
 // pequeño, y así `muscles.js` se puede usar desde cualquier sitio.
 function key(s) {
   return String(s == null ? '' : s)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/\s+/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 

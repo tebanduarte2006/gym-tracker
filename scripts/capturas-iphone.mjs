@@ -1,6 +1,7 @@
 // Capturas a tamaño iPhone 11 (414×896 @2x, táctil), en modo claro y oscuro, de
 // las pantallas principales, con el historial real de data/seed.json.
 // Uso:  node scripts/capturas-iphone.mjs [carpeta de salida]
+//       PW_CHANNEL=chrome node scripts/capturas-iphone.mjs   (con el Chrome del equipo)
 // Sirve el repo solo (no hace falta levantar un servidor). Usa el Playwright
 // instalado globalmente (en las sesiones en la nube ya está): NO es una
 // dependencia del proyecto. Si tu cambio es en otra pantalla, agrega su captura
@@ -9,44 +10,18 @@
 // consola, 0 desbordes horizontales, la letra Atkinson cargada, ningún texto de
 // menos de 11px y ninguna área táctil de menos de 44×44 (docs/diseno-ios.md).
 // Repite tres pantallas con el texto del iPhone en "grande" (23px).
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+// El servidor, Playwright, el seed y el dedo vienen de scripts/_arnes.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { servirRepo, abrirNavegador, restaurarSeed, arrastrarConDedo } from './_arnes.mjs';
 
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = process.argv[2] ?? path.join(tmpdir(), 'capturas-gym-tracker');
 mkdirSync(SALIDA, { recursive: true });
 
-const TIPOS = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'
-};
-const servidor = createServer(async (req, res) => {
-  let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (ruta.endsWith('/')) ruta += 'index.html';
-  const archivo = path.join(RAIZ, ruta);
-  if (!archivo.startsWith(RAIZ)) { res.writeHead(403).end(); return; }
-  try {
-    const cuerpo = await readFile(archivo);
-    res.writeHead(200, { 'content-type': TIPOS[path.extname(archivo)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
-    res.end(cuerpo);
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
-const BASE = `http://127.0.0.1:${servidor.address().port}/`;
-
-function cargarPlaywright() {
-  const require = createRequire(import.meta.url);
-  try { return require('playwright'); } catch {}
-  return require(path.join(execSync('npm root -g').toString().trim(), 'playwright'));
-}
-const { chromium, devices } = cargarPlaywright();
-const navegador = await chromium.launch();
+const servidor = await servirRepo();
+const BASE = servidor.base;
+const { navegador, devices } = await abrirNavegador();
 const informe = [];
 const errores = [];
 
@@ -62,7 +37,7 @@ async function revisarPantalla(page, exceptionSelector = "") {
       const style = getComputedStyle(element);
       return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.display !== "none" && box.bottom > 0 && box.top < innerHeight;
     };
-    const describe = (element) => (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
+    const describe = (element) => (element.getAttribute("aria-label") || element.textContent || element.tagName).trim().replaceAll(/\s+/g, " ").slice(0, 40);
     const floatingLayer = (node) => {
       for (let current = node; current && current !== document.body; current = current.parentElement) {
         if (getComputedStyle(current).position === "fixed") return current;
@@ -122,43 +97,6 @@ async function capturar(page, tema, nombre, completa = false) {
   informe.push({ tema, nombre, ...m, ...revision });
 }
 
-// Arrastre con el DEDO de verdad (CDP Input.dispatchTouchEvent), no con el
-// ratón: pulsación larga sobre el centro de `selector`, luego `dy` px hacia
-// abajo en pasos, y soltar. docs/rutas/gestos-y-reordenar.md.
-async function arrastrarConDedo(page, selector, dy) {
-  const cdp = await page.context().newCDPSession(page);
-  const box = await page.locator(selector).first().boundingBox();
-  const x = box.x + box.width / 2;
-  let y = box.y + box.height / 2;
-  const toque = (type, yy) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy, id: 1 }]
-  });
-  await toque('touchStart', y);
-  await page.waitForTimeout(450); // vence la pulsación larga (320 ms)
-  const pasos = 12;
-  for (let i = 1; i <= pasos; i++) {
-    await toque('touchMove', y + (dy * i) / pasos);
-    await page.waitForTimeout(16);
-  }
-  await toque('touchEnd', y + dy);
-  await page.waitForTimeout(300);
-  await cdp.detach();
-}
-
-// Restaurar el seed y aceptar las dos ofertas de músculos (agosto y noviembre).
-async function restaurarSeed(page, tema) {
-  await page.goto(BASE);
-  await page.waitForSelector('.g-modal', { timeout: 10000 });
-  if (tema) await capturar(page, tema, '01-restaurar');
-  await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Lista de músculos nueva', { timeout: 10000 });
-  await page.click('.g-modal .g-btn-primary');
-  await page.waitForSelector('text=Revisión de músculos', { timeout: 10000 });
-  if (tema) await capturar(page, tema, '01b-revision-musculos');
-  await page.click('.g-modal:has-text("Revisión de músculos") .g-btn-primary');
-  await page.waitForTimeout(800);
-}
-
 for (const tema of ['light', 'dark']) {
   const contexto = await navegador.newContext({ ...devices['iPhone 11'], colorScheme: tema, hasTouch: true });
   const page = await contexto.newPage();
@@ -167,16 +105,16 @@ for (const tema of ['light', 'dark']) {
 
   // Primera apertura: base vacía → ofrece restaurar el seed → migración de
   // músculos de agosto → revisión de noviembre.
-  await restaurarSeed(page, tema);
+  await restaurarSeed(page, BASE, (nombre) => capturar(page, tema, nombre));
   await capturar(page, tema, '02-entrenar-inicio');
 
   // Movilidad: portada, un paso con animación y el paso con cronómetro. Con
   // toques reales (tap), no clics: es una pantalla para el pulgar.
   await page.tap('.g-mob-entry');
-  await page.waitForSelector('.g-mob-list', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-list', { timeout: 10_000 });
   await capturar(page, tema, '02a-movilidad-portada', true);
   await page.tap('.g-start-cta');
-  await page.waitForSelector('.g-mob-media img', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-media img', { timeout: 10_000 });
   await page.waitForFunction(() => document.querySelector('.g-mob-media img').complete);
   await capturar(page, tema, '02b-movilidad-paso');
   for (let i = 0; i < 5; i++) await page.tap('.g-mob-nav .g-btn-primary');
@@ -191,10 +129,10 @@ for (const tema of ['light', 'dark']) {
 
   // Sesión: repetir el primer día de la lista (autollenado).
   await page.click('.g-start-cta');
-  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10000 });
+  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10_000 });
   await capturar(page, tema, '03-elegir-dia');
   await page.click('.g-modal .g-list-row');
-  await page.waitForSelector('.g-ex-card', { timeout: 10000 });
+  await page.waitForSelector('.g-ex-card', { timeout: 10_000 });
   await page.waitForTimeout(600);
   await capturar(page, tema, '04-sesion-activa');
 
@@ -317,21 +255,21 @@ for (const tema of ['light', 'dark']) {
   });
   const page = await contexto.newPage();
   page.on('pageerror', (e) => errores.push(`texto-grande: ${e.message}`));
-  await restaurarSeed(page, null);
+  await restaurarSeed(page, BASE);
   await capturar(page, 'texto-grande', '02-entrenar-inicio');
   await page.tap('.g-mob-entry');
-  await page.waitForSelector('.g-mob-list', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-list', { timeout: 10_000 });
   await page.tap('.g-start-cta');
-  await page.waitForSelector('.g-mob-media img', { timeout: 10000 });
+  await page.waitForSelector('.g-mob-media img', { timeout: 10_000 });
   await capturar(page, 'texto-grande', '02b-movilidad-paso');
   await page.tap('.g-mob-top .g-back-inline');
   await page.waitForSelector('.g-mob-list', { timeout: 5000 });
   await page.tap('.g-back-inline');
   await page.waitForSelector('.g-week-card', { timeout: 5000 });
   await page.click('.g-start-cta');
-  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10000 });
+  await page.waitForSelector('.g-modal .g-list-row', { timeout: 10_000 });
   await page.click('.g-modal .g-list-row');
-  await page.waitForSelector('.g-ex-card', { timeout: 10000 });
+  await page.waitForSelector('.g-ex-card', { timeout: 10_000 });
   await page.click('.g-ex-card .g-ex-head');
   await page.waitForTimeout(600);
   await capturar(page, 'texto-grande', '05-tarjeta-abierta');
@@ -342,7 +280,7 @@ for (const tema of ['light', 'dark']) {
 }
 
 await navegador.close();
-servidor.close();
+await servidor.cerrar();
 writeFileSync(path.join(SALIDA, 'informe.json'), JSON.stringify({ informe, errores }, null, 2));
 
 const fallas = [

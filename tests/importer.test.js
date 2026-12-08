@@ -1,11 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { normalizeBackup, buildExport, EXPORT_VERSION, PREFS_IMPORTABLES } from '../js/importer.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(import.meta.dirname, '..');
 
 test('rechaza shapes inválidos con mensaje claro', () => {
   assert.throws(() => normalizeBackup(null), /backup válido/);
@@ -61,8 +60,8 @@ test('v3 roundtrip: buildExport → normalizeBackup conserva todo', () => {
   const exp = buildExport({
     sesiones: [{ id: 1, fecha: '2026-07-28', finalizada: true, timestamp_inicio: 5, nombre: 'W', routine_type: 'Push' }],
     ejercicios: [{ id: 1, nombre: 'Press', musculos: ['Pecho'], tipo: 'Push', rest_sec: 120 }],
-    sets: [{ id: 1, sesion_id: 1, ejercicio_id: 1, peso: 29.483, reps: 7, status: 'Done', unidad: 'lbs', ts: 1700000000000 }],
-    cardio: [{ id: 1, sesion_id: 1, tipo: 'Caminadora', duracion_min: 10, velocidad_kmh: 4, inclinacion: 10, ts: 1700000000001 }],
+    sets: [{ id: 1, sesion_id: 1, ejercicio_id: 1, peso: 29.483, reps: 7, status: 'Done', unidad: 'lbs', ts: 1_700_000_000_000 }],
+    cardio: [{ id: 1, sesion_id: 1, tipo: 'Caminadora', duracion_min: 10, velocidad_kmh: 4, inclinacion: 10, ts: 1_700_000_000_001 }],
     preferencias: [
       { clave: 'rest_default', valor: 120 },
       { clave: 'contador_workouts', valor: 42 }
@@ -78,8 +77,8 @@ test('v3 roundtrip: buildExport → normalizeBackup conserva todo', () => {
   // Estas tres aserciones son la razón de existir del test. Antes se llamaba
   // "conserva todo" y NO comprobaba ni ts ni preferencias — justo lo que el
   // importador tiraba a la basura al restaurar el backup en otro teléfono.
-  assert.equal(r.sets[0].ts, 1700000000000);
-  assert.equal(r.cardio[0].ts, 1700000000001);
+  assert.equal(r.sets[0].ts, 1_700_000_000_000);
+  assert.equal(r.cardio[0].ts, 1_700_000_000_001);
   assert.deepEqual(r.preferencias, [
     { clave: 'rest_default', valor: 120 },
     { clave: 'contador_workouts', valor: 42 }

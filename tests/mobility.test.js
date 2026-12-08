@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import {
   addMobilityDay, buildSteps, dosisText, estimateMinutes, validateRoutine
 } from '../js/mobility.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(import.meta.dirname, '..');
 const rutina = JSON.parse(readFileSync(join(ROOT, 'data', 'movilidad.json'), 'utf8'));
 
 // La rutina la editan agentes a mano: esta prueba es la que avisa si quedó mal.
